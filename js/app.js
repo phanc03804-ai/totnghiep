@@ -1,4 +1,4 @@
-import * as W from './world.js?v=20261130c'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import * as W from './world.js?v=20261130d'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -18,12 +18,16 @@ const CFG = {
   faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg', captain: 'img/captain-face.jpg' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
   nick: { checkin: 'C con cá', gate: 'Cường cọc cằn', captain: 'Cường cơ trưởng' },
-  // Chặng 1: thẻ tiêu đề + giọng Cường thu sẵn (voice). Các câu trong lines hiện lần lượt theo giọng nói,
-  // từ giây voiceFrom đến voiceTo (câu dài thì hiện lâu hơn)
+  // Chặng 1: thẻ tiêu đề + giọng Cường thu sẵn (voice). Các câu trong lines hiện lần lượt theo giọng nói:
+  // at = giây bắt đầu câu trong file ghi âm. Câu không ghi at thì tự chia đều từ voiceFrom đến voiceTo theo độ dài
   intro: {
     kick: 'CHẶNG 1', title: 'Khởi hành',
     voice: 'media/intro-voice.m4a', voiceFrom: 1.1, voiceTo: 13.7,
-    lines: ['Những ngày đầu bỡ ngỡ.'],
+    lines: [
+      { at: 1.1, text: 'Ngày đầu tiên đặt chân tới ngưỡng cửa này, mọi thứ với mình đều quá rộng lớn.' },
+      { at: 5.3, text: 'Một chút bỡ ngỡ, một chút chông chênh… nhưng đó lại là bước chạy đà đẹp nhất của tuổi trẻ.' },
+      { at: 10.3, text: 'Và chuyến bay thanh xuân của Cường, đã chính thức cất cánh từ khoảnh khắc đó.' },
+    ],
   },
   // Chặng 2: lần lượt từng vật phẩm bay tới; ăn được thì game dừng, hiện poster posterTime giây.
   // img: đường dẫn ảnh poster (ví dụ 'media/posters/p1.jpg'), để trống thì hiện khung chờ ảnh
@@ -512,8 +516,8 @@ ENTER.video = async () => {
   $('#vcKick').textContent = st.kick; $('#vcTitle').textContent = st.title;
   $('#tapPlay').classList.remove('on'); $('#vcard').classList.remove('on');
   // mỗi câu một mốc thời gian, chia theo độ dài câu
-  const lines = st.lines.map(T), tot = lines.reduce((n, l) => n + l.length, 0) || 1;
-  let acc = st.voiceFrom; const marks = lines.map(l => { const m = acc; acc += (st.voiceTo - st.voiceFrom) * l.length / tot; return m; });
+  const lines = st.lines.map(l => T(l.text || l)), tot = lines.reduce((n, l) => n + l.length, 0) || 1;
+  let acc = st.voiceFrom; const marks = lines.map((l, i) => { const m = st.lines[i].at ?? acc; acc = m + (st.voiceTo - st.voiceFrom) * l.length / tot; return m; });
   cap.innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join('');
   const ps = [...cap.children];
   const show = t => { let k = -1; marks.forEach((m, i) => { if (t >= m) k = i; }); ps.forEach((p, i) => { p.classList.toggle('on', i === k); p.classList.toggle('past', i < k); }); };
