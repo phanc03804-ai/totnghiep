@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261130f'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261130f';
+import * as W from './world.js?v=20261130g'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261130g';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -16,7 +16,7 @@ const CFG = {
   time: '15:00 – 17:30',
   phone: '0938 544 325', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
   passportPhoto: 'img/passport.jpg', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
-  faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg', captain: 'img/captain-face.jpg' }, // ảnh đại diện mỗi nhân vật trong khung thoại
+  faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg', captain: 'img/captain-face.jpg?v=2' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
   nick: { checkin: 'C con cá', gate: 'Cường cọc cằn', captain: 'Cường cơ trưởng' },
   // Chặng 1: thẻ tiêu đề + giọng Cường thu sẵn (voice). Các câu trong lines hiện lần lượt theo giọng nói:

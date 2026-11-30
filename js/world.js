@@ -256,7 +256,7 @@ BUILD.boarding = async ({ onArrive = () => {} }) => {
   const glow = new THREE.PointLight('#FFE0B0', 30, 8); glow.position.set(0, 1.3, -1); door.add(glow);
   door.position.z = -L + 5; scene.add(door);
   // cơ trưởng đứng đón ở cửa (ảnh nửa người)
-  const agent = await photoActor('img/captain.webp', .78, false, .02); // chân ảnh mờ dần, không thấy vết cắt
+  const agent = await photoActor('img/captain.webp?v=2', .78, false, .02); // chân ảnh mờ dần, không thấy vết cắt
   agent.userData.baseY = 1.6; agent.position.set(.05, 1.6, -L + 5.15); scene.add(agent);
   // chỉ 3 bước là tới cửa máy bay
   const end = new THREE.Vector3(0, 1.62, -L + 7.2), start = end.clone().setZ(end.z + 2.6), WALK = 1.6;
