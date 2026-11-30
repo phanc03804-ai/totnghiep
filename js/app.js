@@ -1,19 +1,19 @@
-import * as W from './world.js?v=20261128b'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import * as W from './world.js?v=20261130a'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
   API: 'https://script.google.com/macros/s/AKfycbyYKIRBcJRA3APnx04jQ56R9HeU1h6EeappjTL5wnRkGikVjYyIOqNAu5V19xpGM8xi/exec',
   quiz: [
-    { q: '{Khach} có nhớ ngày sinh của Cường không?', opts: ['20/01/2004', '02/10/2004', '20/10/2003', '21/01/2004'], a: 0 },
-    { q: 'Cân nặng hiện tại của Cường là bao nhiêu?', opts: ['80 kg', '68 kg', '74 kg', '90 kg'], a: 0 },
-    { q: 'Nhà Cường ở đâu?', opts: ['TP. Hồ Chí Minh', 'Bà Rịa – Vũng Tàu', 'Đồng Nai', 'Bình Dương'], a: 0 },
+    { q: '{Khach} có nhớ ngày sinh của {cuong} không?', opts: ['20/01/2004', '02/10/2004', '20/10/2003', '21/01/2004'], a: 0 },
+    { q: 'Cân nặng hiện tại của {cuong} là bao nhiêu?', opts: ['80 kg', '68 kg', '74 kg', '90 kg'], a: 0 },
+    { q: 'Nhà {cuong} ở đâu?', opts: ['TP. Hồ Chí Minh', 'Bà Rịa – Vũng Tàu', 'Đồng Nai', 'Bình Dương'], a: 0 },
     { q: '{Khach} có thích {cuong} không?', yn: true },
     { q: '5 năm nữa {khach} vẫn đồng hành cùng {cuong} chứ?', yn: true },
   ],
   qTime: 10,
   flight: 'Thanh Xuân 2026',
   time: '15:00 – 17:30',
-  phone: '',          // [xác nhận] số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
+  phone: '0907 592 238', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
   passportPhoto: 'img/passport.jpg', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
   faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg', captain: 'img/captain-face.jpg' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
@@ -23,8 +23,8 @@ const CFG = {
   // Chặng 2: lần lượt từng vật phẩm bay tới; ăn được thì game dừng, hiện poster posterTime giây.
   // img: đường dẫn ảnh poster (ví dụ 'media/posters/p1.jpg'), để trống thì hiện khung chờ ảnh
   items: [
-    { emoji: '🧋', name: 'Ly trà sữa', kind: 'NHỮNG NGƯỜI BẠN', title: 'Hội bạn xuyên trưa', text: 'Những buổi cúp tiết, tám chuyện xuyên trưa cùng hội bạn.', img: '' },
-    { emoji: '📚', name: 'Cuốn giáo trình', kind: 'NĂM NHẤT', title: 'Đồ án nhóm đầu tiên', text: 'Lần đầu tiên làm đồ án nhóm, học được bao nhiêu điều mới.', img: '' },
+    { emoji: '🧋', name: 'Ly trà sữa', kind: 'NHỮNG NGƯỜI BẠN', title: 'Hội bạn xuyên trưa', text: 'Những buổi cúp tiết "hợp pháp", ngồi tám chuyện xuyên trưa không biết chán cùng hội bạn.', img: '' },
+    { emoji: '📚', name: 'Cuốn giáo trình', kind: 'NĂM NHẤT', title: 'Đồ án nhóm đầu tiên', text: 'Lần đầu làm đồ án nhóm, vừa bỡ ngỡ vừa cãi nhau chí chóe nhưng học được bao nhiêu điều mới.', img: '' },
     { emoji: '📷', name: 'Chiếc máy ảnh', kind: 'THANH XUÂN', title: 'Chuyến đi xa đầu tiên', text: 'Chuyến đi chơi xa đầu tiên, nơi tụi mình trở thành một phần thanh xuân của nhau.', img: '' },
     { emoji: '🏅', name: 'Huy chương', kind: 'THÀNH TÍCH', title: 'Đại hội Hội Sinh viên', text: 'Đại biểu Đại hội Hội Sinh viên trường lần VI.', img: '' },
     { emoji: '⭐', name: 'Ngôi sao', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đoàn khoa Ngoại ngữ', text: 'Vào Đoàn khoa Ngoại ngữ, quen thêm cả một gia đình thứ hai.', img: '' },
@@ -34,12 +34,12 @@ const CFG = {
   // Chặng 3: giông bão, chạm vào điểm sáng phía xa → máy bay bay vào ánh sáng → montage + 3 poster
   storm: {
     words: ['Deadline', 'Thi lại', 'Áp lực điểm số', 'Mất phương hướng', 'Những đêm thức trắng', 'Khoá luận', 'Đi làm thêm', 'Lo lắng tương lai'],
-    lead: 'Không có chuyến bay nào chỉ toàn nắng đẹp. Đã có những lúc {cuong} tưởng chừng muốn bỏ cuộc giữa vùng nhiễu động này…',
+    lead: 'Không có bầu trời nào chỉ toàn nắng đẹp. Đã có những lúc {cuong} chênh vênh, tưởng chừng muốn bỏ cuộc giữa vùng nhiễu động này…',
     montage: 'media/montage-anhsang.mp4',   // video montage chạy nền khi bay vào ánh sáng (chưa có thì trình chiếu ảnh)
     posterTime: 10,
     // img: poster nhiều ảnh làm bằng Canva (dọc 4:5), ví dụ 'media/posters/giadinh.jpg'
     frames: [
-      { label: 'Gia đình', img: '', text: 'Những bữa cơm chờ cửa, những cuộc gọi hỏi "ăn cơm chưa", và cả những lo lắng chưa bao giờ nói thành lời. Gia đình là đường băng đầu tiên cho {cuong} cất cánh.' },
+      { label: 'Gia đình', img: '', text: 'Những bữa cơm phần chờ cửa, những cuộc gọi vội hỏi "con ăn cơm chưa", và cả những lo toan ba mẹ chưa bao giờ nói thành lời. Gia đình chính là đường băng bình yên nhất để {cuong} tự tin cất cánh.' },
       { label: 'Thầy cô', img: '', text: 'Những bài giảng tận tình, những lần góp ý thẳng thắn, và cả những lúc thầy cô tin {cuong} hơn chính {cuong} tự tin. Thầy cô là người vẽ đường bay.' },
       { label: 'Bạn bè', img: '', text: 'Những cái ôm, những đêm cùng chạy deadline, những chuyến đi không kế hoạch. Bạn bè là những người ngồi chung khoang suốt hành trình.' },
     ],
@@ -51,22 +51,23 @@ const CFG = {
   montageFallback: ['media/cards/c1.jpg', 'media/cards/c2.jpg', 'media/cards/c3.jpg', 'media/cards/c4.jpg', 'media/cards/c5.jpg', 'media/cards/c6.jpg'],
   // thư cảm ơn cuối: mỗi nhóm một lá (lá "friend" dùng chung cho bạn bè, crush và "khác")
   letters: {
-    family: 'Gửi gia đình thương yêu,\n\nHành trình những năm tháng cao đẳng của con cuối cùng cũng đã hạ cánh an toàn. Sau mỗi chặng bay là những bữa cơm chờ cửa, những lời hỏi han, và cả những lo lắng gia đình chẳng bao giờ nói ra.\n\nCảm ơn gia đình đã luôn là đường băng vững chắc nhất để con dám cất cánh. Tấm bằng này là của con, nhưng niềm vui này là của cả nhà.',
-    teacher: 'Kính gửi thầy cô,\n\nEm cảm ơn thầy cô đã kiên nhẫn chỉ đường cho em qua từng chặng bay – từ những ngày năm nhất bỡ ngỡ đến những trang cuối của khoá luận.\n\nNhững bài giảng, những lời góp ý và cả những lần thầy cô tin em hơn em tự tin vào mình, em sẽ mang theo trên mọi hành trình phía trước.',
+    family: 'Gửi gia đình thương yêu của con,\n\nHành trình những năm tháng cao đẳng của con cuối cùng cũng đã hạ cánh an toàn. Sau mỗi chặng bay mệt mỏi luôn là những bữa cơm chờ cửa, những lời hỏi han, và cả những hy sinh thầm lặng mà ba mẹ/gia đình chẳng bao giờ kể ra.\n\nCảm ơn gia đình đã luôn là đường băng vững chắc nhất để con dám ước mơ và cất cánh. Tấm bằng tốt nghiệp này mang tên con, nhưng niềm tự hào này là của cả nhà mình!',
+    teacher: 'Kính gửi quý thầy cô,\n\nEm xin gửi lời cảm ơn chân thành nhất đến thầy cô vì đã kiên nhẫn dẫn lối cho em qua từng chặng bay – từ những ngày năm nhất còn nhiều bỡ ngỡ đến những trang cuối của khóa luận.\n\nNhững bài giảng tâm huyết, những lời góp ý thẳng thắn và cả niềm tin thầy cô dành cho em sẽ mãi là hành trang quý giá nhất trên mọi bầu trời mới phía trước.',
     work: 'Gửi {ten},\n\nCảm ơn {khach} vì những ngày cùng làm việc, cùng chạy deadline và chia nhau từng ly cà phê. Bên cạnh {khach}, {cuong} học được cách làm việc thật sự chứ không chỉ trên giáo trình.\n\nChuyến bay cao đẳng đã hạ cánh, mong mình vẫn là đồng đội trên những chặng đường mới.',
-    friend: 'Gửi {ten},\n\nHành trình những năm tháng cao đẳng cuối cùng cũng đã đến trạm dừng chân đẹp nhất.\n\nCảm ơn {khach} vì đã là một phần không thể thiếu trong chuyến bay thanh xuân của {cuong} – những buổi tám chuyện xuyên trưa, những chuyến đi, và cả những lúc chỉ cần ngồi cạnh nhau là đủ.\n\nMọi kỷ niệm, dù vui hay buồn, {cuong} đều sẽ cất giữ thật kỹ cho những chặng đường mới phía trước.',
+    friend: 'Gửi {ten},\n\nHành trình cao đẳng cuối cùng cũng đã chạm tới trạm dừng chân đẹp nhất.\n\nCảm ơn {khach} vì đã xuất hiện và trở thành một mảnh ghép không thể thiếu trong thanh xuân của {cuong} – từ những buổi tám chuyện xuyên trưa, những chuyến đi ngẫu hứng, cho đến những lúc chẳng cần nói gì, chỉ cần ngồi cạnh nhau thôi cũng thấy bình yên.\n\nMọi kỷ niệm dù rực rỡ hay chông chênh, {cuong} đều sẽ gói ghém thật kỹ cho những chặng bay tiếp theo. Hẹn gặp {khach} tại lễ tốt nghiệp để tụi mình chụp chung thật nhiều tấm hình kỷ niệm nhé!',
   },
-  invite: 'Chuyến bay ký ức đã khép lại, nhưng lễ mừng hạ cánh thì không thể thiếu {khach}! Hẹn gặp {khach} tại buổi lễ tốt nghiệp của {cuong} nhé.',
+  venueNote: 'Khu vực Nhà hát ngày lễ khá đông và dễ yếu sóng, {khach} tranh thủ đến sớm gửi xe và nhắn tin trước cho {cuong} nhé!',
+  invite: 'Chuyến bay ký ức đã khép lại, nhưng buổi lễ mừng hạ cánh thì tuyệt đối không thể thiếu {khach}! Hẹn gặp {khach} tại lễ tốt nghiệp của {cuong} nha.',
   map: 'https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+h%C3%A1t+H%C3%B2a+B%C3%ACnh+240+%C4%90%C6%B0%E1%BB%9Dng+3+Th%C3%A1ng+2+TP.HCM',
 };
 // mối quan hệ khách chọn trên vé: xưng hô trong toàn bộ thiệp đổi theo đây.
 const REL = {
   family: { label: 'Gia đình', khach: 'gia đình', cuong: 'con', letter: 'family' },
   teacher: { label: 'Thầy cô', khach: 'thầy cô', cuong: 'em', letter: 'teacher' },
-  friend: { label: 'Bạn bè', khach: 'anh/chị/em/bạn', cuong: 'em/Cường', letter: 'friend' },
-  crush: { label: 'Crush', khach: 'anh/chị/em/bạn', cuong: 'em/Cường', letter: 'friend' },
-  work: { label: 'Đồng nghiệp', khach: 'anh/chị/em/bạn', cuong: 'em/Cường', letter: 'work' },
-  other: { label: 'Khác', khach: 'anh/chị/em/bạn', cuong: 'em/Cường', letter: 'friend' },
+  friend: { label: 'Bạn bè', khach: 'bạn', cuong: 'mình', letter: 'friend' },
+  crush: { label: 'Crush', khach: 'cậu', cuong: 'tớ', letter: 'friend' },
+  work: { label: 'Đồng nghiệp', khach: 'anh/chị/bạn', cuong: 'em/Cường', letter: 'work' },
+  other: { label: 'Khác', khach: 'anh/chị/bạn', cuong: 'em/Cường', letter: 'friend' },
 };
 const relNow = () => REL[G.rel] || REL.friend;
 
@@ -388,17 +389,17 @@ ENTER.checkin = async () => {
   await arrived; clearInterval(stepT);
   if (S.stage !== 'checkin') return;
   SFX.beep(); $('#scanok').classList.add('on'); setTimeout(() => $('#scanok').classList.remove('on'), 1600);
-  await say(ROLE.checkin, `Xin chào {ten}! Vé chuyến ${CFG.flight} đây rồi. Chuyến này đặc biệt lắm đó – nó bay qua cả quãng đường cao đẳng của {cuong}.`);
+  await say(ROLE.checkin, `Xin chào {ten}! Vé chuyến bay ${CFG.flight} của {khach} đây rồi. Chuyến bay này đặc biệt lắm nha – nó sẽ đưa {khach} đi qua cả thanh xuân cao đẳng của {cuong} đó!`);
   if (S.stage !== 'checkin') return;
   const go2 = await ask(ROLE.checkin, `Điểm đến là lễ tốt nghiệp, ${CFG.time} thứ Ba 08/12 ở Nhà hát Hòa Bình. {Khach} lên chuyến bay này cùng {cuong} nhé?`, (box, pick) => {
     box.className = 'ch dodge';
     box.innerHTML = `<button class="btn">${icon('check')}Có, đi chứ!</button><button class="dodger">Không đi</button><div class="dodge-say"></div>`;
     box.querySelector('.btn').onclick = () => pick(true);
-    makeDodger(box.querySelector('.dodger'), box, box.querySelector('.dodge-say'), 'Bận thật hả? Gửi lời chúc cho Cường nhé', n => { S.dodges = n; pick(false); });
+    makeDodger(box.querySelector('.dodger'), box, box.querySelector('.dodge-say'), T('Bận thật hả? Để lại lời chúc cho {cuong} nha'), n => { S.dodges = n; pick(false); });
   });
   S.rsvp = { go: go2 }; store.set('rsvp', S.rsvp);
   apiPost({ a: 'rsvp', go: go2, n: go2 ? 1 : 0, dodges: S.dodges || 0 });
-  if (go2) { SFX.win(); confetti(40); await say(ROLE.checkin, 'Tuyệt quá! Mời {khach} qua khu kiểm tra thủ tục. Nhớ trả lời đúng nha, không là… vẫn được bay, nhưng {cuong} buồn đó.'); }
+  if (go2) { SFX.win(); confetti(40); await say(ROLE.checkin, 'Tuyệt quá! Mời {khach} qua khu kiểm tra thủ tục. Nhớ trả lời thật lòng nha, không là… vẫn được bay, nhưng {cuong} dỗi đó!'); }
   else await say(ROLE.checkin, 'Tiếc ghê… Không sao, {khach} vẫn xem hết chuyến bay và gửi {cuong} một lời chúc nhé.');
   if (S.stage === 'checkin') go('quiz');
 };
@@ -453,7 +454,7 @@ async function finishQuiz() {
   S.cls = correct >= 3 ? 'biz' : 'eco';
   apiPost({ a: 'quiz', score: correct, cls: S.cls });
   $('#qSheet').style.display = 'none';
-  await say(ROLE.gate, S.cls === 'biz' ? 'Chuẩn luôn! {Khach} hiểu {cuong} ghê.' : 'Hmm… chuyến bay này sẽ giúp {khach} hiểu {cuong} hơn đó.', { auto: 2500 });
+  await say(ROLE.gate, S.cls === 'biz' ? 'Chuẩn luôn! {Khach} hiểu {cuong} ghê.' : 'Hmm… hơi ít nha! Nhưng không sao, chuyến bay này sẽ giúp {khach} hiểu {cuong} hơn đó.', { auto: 2500 });
   dlgHide();
   $('#ppName').textContent = G.name;
   const ph = $('#stampImg'); if (!ph.dataset.set) { ph.dataset.set = 1; ph.onerror = () => { ph.onerror = null; ph.src = 'face.jpg'; }; ph.src = CFG.passportPhoto; } $('#ppScore').textContent = `ĐÚNG ${correct}/${CFG.quiz.length} CÂU`;
@@ -478,7 +479,7 @@ ENTER.board = async () => {
   await arrived; clearInterval(stepT);
   if (S.stage !== 'board') return;
   SFX.ding();
-  await say(ROLE.captain, `Kính chào quý khách, tôi là Cường, cơ trưởng chuyến bay ${CFG.flight}. Hôm nay chúng ta sẽ cùng bay qua những năm tháng cao đẳng đáng nhớ nhất. Thắt dây an toàn vào, chúng ta cất cánh!`);
+  await say(ROLE.captain, `Kính chào quý hành khách, tôi là cơ trưởng Cao Cường của chuyến bay ${CFG.flight}. Hôm nay, chúng ta sẽ cùng bay qua những năm tháng cao đẳng rực rỡ nhất. Quý khách vui lòng thắt dây an toàn, chuyến bay xin phép được cất cánh!`);
   if (S.stage === 'board') go('takeoff');
 };
 ENTER.takeoff = async () => {
@@ -762,6 +763,7 @@ ENTER.end = async () => {
   $('#btnWish').style.display = store.get('reviewed', false) ? 'none' : '';
   $('#ivMsg').textContent = T(CFG.invite);
   $('#ivName').textContent = G.name || '—';
+  $('#ivNote').textContent = T(CFG.venueNote);
   $('#ivPhoneRow').style.display = CFG.phone ? '' : 'none';
   $('#ivPhone').textContent = CFG.phone; $('#ivPhone').href = 'tel:' + CFG.phone.replace(/\s/g, '');
   $('#scoreline').innerHTML = `<div>Kỷ niệm<b>${fmt(S.game)}</b></div><div>Hạng vé<b>${S.cls === 'biz' ? '+20K' : '—'}</b></div><div>Tổng<b>${fmt(total)}</b></div>`;

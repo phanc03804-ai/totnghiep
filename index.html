@@ -352,6 +352,7 @@ p{margin:.45em 0;line-height:1.55}
 .iv-row b{color:var(--navy);font-size:15px}
 .iv-row b a{color:inherit}
 .iv-row span{display:block;color:var(--muted);font-size:13px}
+.iv-note{display:block;margin-top:6px;font-size:12px;font-style:italic;line-height:1.45;color:#8A6A2F}
 .iv-ft{display:flex;justify-content:space-between;align-items:center;background:var(--cream);border-top:2px dashed var(--line);padding:12px 18px}
 .iv-ft span{font-size:9.5px;font-weight:700;letter-spacing:.2em;color:var(--muted)}
 .iv-ft b{font-family:var(--serif);font-size:19px;color:var(--navy)}
@@ -431,7 +432,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
 
   <!-- CẢNH 0: cầm điện thoại xem vé -->
   <section class="stage" id="s-ticket">
-    <div class="ticket-intro"><div class="kick">Thư mời lễ tốt nghiệp</div><h1>Bạn có một vé máy bay</h1><p>Điền tên để hoàn tất vé, rồi lên chuyến bay qua những năm tháng cao đẳng của Cường.</p></div>
+    <div class="ticket-intro"><div class="kick">Thư mời lễ tốt nghiệp</div><h1>Bạn có một vé máy bay</h1><p>Điền tên để xuất vé, rồi cùng Cường bay ngược dòng thời gian qua những năm tháng cao đẳng nhé!</p></div>
     <div class="hold" id="hold">
       <div class="phone"><div class="notch"></div>
         <div class="screen">
@@ -591,7 +592,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
       <div class="iv-bd">
         <p class="iv-msg" id="ivMsg"></p>
         <div class="iv-row"><svg class="ic"><use href="#i-clock"/></svg><div><small>THỜI GIAN</small><b>15:00 – 17:30 · Thứ Ba, 08/12/2026</b></div></div>
-        <div class="iv-row"><svg class="ic"><use href="#i-pin"/></svg><div><small>ĐỊA ĐIỂM</small><b>Nhà hát Hòa Bình</b><span>240 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM</span></div></div>
+        <div class="iv-row"><svg class="ic"><use href="#i-pin"/></svg><div><small>ĐỊA ĐIỂM</small><b>Nhà hát Hòa Bình</b><span>240 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM</span><em class="iv-note" id="ivNote"></em></div></div>
         <div class="iv-row" id="ivPhoneRow"><svg class="ic"><use href="#i-phone"/></svg><div><small>LIÊN HỆ</small><b><a id="ivPhone"></a></b></div></div>
         <div class="iv-row"><svg class="ic"><use href="#i-grad"/></svg><div><small>LỄ TỐT NGHIỆP</small><b>Phan Ngọc Cao Cường</b><span>Tiếng Anh Thương Mại · CĐ Kinh tế Đối ngoại</span></div></div>
       </div>
@@ -636,6 +637,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261128b"></script>
+<script type="module" src="js/app.js?v=20261130a"></script>
 </body>
 </html>
