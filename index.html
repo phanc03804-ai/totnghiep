@@ -187,6 +187,10 @@ p{margin:.45em 0;line-height:1.55}
 .vcard small{font-size:11px;letter-spacing:.34em;color:var(--gold-l);font-weight:700}
 .vcard h2{font-size:34px;margin:10px 0 14px}
 .vcard p{font-family:var(--serif);font-style:italic;font-size:17px;color:rgba(255,255,255,.85);max-width:320px;margin:0 auto}
+.vcap{position:relative;min-height:120px;width:min(330px,82vw);margin:0 auto}
+.vcap p{position:absolute;left:0;right:0;top:0;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
+.vcap p.on{opacity:1;transform:none}
+.vcap p.past{opacity:0;transform:translateY(-10px)}
 .vcard .note{font-family:var(--sans);font-style:normal;font-size:11px;color:rgba(255,255,255,.4);margin-top:22px}
 .tap-play{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);color:#fff;z-index:4}
 .tap-play.on{display:grid}
@@ -261,14 +265,25 @@ p{margin:.45em 0;line-height:1.55}
 .st-tap.on{opacity:1}
 .st-tap p{color:#fff;font-size:15px;line-height:1.6;text-shadow:0 1px 10px rgba(0,0,0,.85)}
 .st-tap b{color:#FFE2A6}
-#s-storm .st-beacon{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;z-index:5;opacity:0;pointer-events:none;transition:opacity .6s}
+#s-storm .st-beacon{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;z-index:5;opacity:0;pointer-events:none;transition:opacity .6s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:none;border:0;padding:0}
+.st-beacon .hold-ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg);pointer-events:none}
+.st-beacon .hold-ring circle{fill:none;stroke:#FFE2A6;stroke-width:5;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transition:stroke-dashoffset .25s ease-out;filter:drop-shadow(0 0 6px rgba(255,214,140,.9))}
+.st-beacon.hold .hold-ring circle{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s linear}
+.st-beacon.hold:before{transform:scale(1.25);transition:transform 1.2s}
 #s-storm.on .st-beacon.on{opacity:1;pointer-events:auto}
 .st-beacon i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,226,166,.9);animation:ping 1.6s ease-out infinite}
 .st-beacon:before{content:"";position:absolute;inset:34px;border-radius:50%;background:#FFF6E0;box-shadow:0 0 24px 10px rgba(255,214,140,.8)}
 @keyframes ping{from{transform:scale(.45);opacity:1}to{transform:scale(1.25);opacity:0}}
 
 /* ---------- trong ánh sáng: montage + poster ---------- */
-#s-light{z-index:29;background:#05070D}
+#s-light{z-index:29;background:linear-gradient(180deg,rgba(20,14,4,.15),rgba(20,14,4,.05) 40%,rgba(10,8,4,.55))}
+.lt-thumbs{display:flex;justify-content:center;gap:10px;margin-bottom:22px}
+.lt-thumbs .th{width:30%;max-width:120px;background:#FFFDF8;padding:5px 5px 7px;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.5);text-align:center;transform:translateY(16px) rotate(-5deg);opacity:0;transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .6s}
+.lt-thumbs .th:nth-child(2){transform:translateY(16px)}.lt-thumbs .th:nth-child(3){transform:translateY(16px) rotate(5deg)}
+.lt-end.on .lt-thumbs .th{opacity:1;transform:rotate(-5deg)}.lt-end.on .lt-thumbs .th:nth-child(2){transform:translateY(-8px);transition-delay:.15s}.lt-end.on .lt-thumbs .th:nth-child(3){transform:rotate(5deg);transition-delay:.3s}
+.lt-thumbs .ph{aspect-ratio:4/5;border-radius:2px;background:center/cover #E9E1D2;display:grid;place-items:center}
+.lt-thumbs .ph .ic{width:22px;height:22px;color:#D9A86C}
+.lt-thumbs span{display:block;margin-top:5px;font-size:11px;font-weight:700;color:#5A4630}
 .lt-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:78px 18px 86px;opacity:0;transition:opacity .6s}
 .lt-card.on{opacity:1}
 .lt-poster{width:min(100%,calc((100vh - 330px) * .8),430px);background:#FFFDF8;padding:8px;border-radius:5px;box-shadow:0 30px 70px rgba(0,0,0,.6);transform:rotate(-1.5deg) scale(.92);transition:transform .7s cubic-bezier(.2,1.3,.4,1)}
@@ -500,7 +515,8 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
   <!-- VIDEO MỞ ĐẦU MỖI CHẶNG -->
   <section class="stage" id="s-video">
     <video id="vid" playsinline preload="none"></video>
-    <div class="vcard" id="vcard"><div><small id="vcKick">CHẶNG 1</small><h2 id="vcTitle">Cất cánh</h2><p id="vcLine"></p><div class="note">Video của Cường sẽ chiếu ở đây</div></div></div>
+    <audio id="voice" preload="auto"></audio>
+    <div class="vcard" id="vcard"><div><small id="vcKick">CHẶNG 1</small><h2 id="vcTitle">Cất cánh</h2><div class="vcap" id="vcCap"></div></div></div>
     <div class="tap-play" id="tapPlay"><div class="center"><svg class="ic" style="width:40px;height:40px"><use href="#i-play"/></svg><p>Chạm để xem</p></div></div>
   </section>
 
@@ -537,19 +553,18 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     <div class="st-rain" id="stRain"></div>
     <div class="st-light" id="stLight"></div>
     <div class="st-lead" id="stLead"></div>
-    <div class="st-tap" id="stTap"><p>Phía xa có một điểm sáng…<br><b>Chạm vào điểm sáng</b> để bay tới đó</p></div>
-    <button class="st-beacon" id="stBeacon" aria-label="Chạm vào điểm sáng"><i></i></button>
+    <div class="st-tap" id="stTap"><p>Phía xa có một điểm sáng…<br><b>Nhấn giữ điểm sáng</b> để bay tới đó</p></div>
+    <button class="st-beacon" id="stBeacon" aria-label="Nhấn giữ điểm sáng"><i></i><svg class="hold-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg></button>
   </section>
 
   <!-- TRONG ÁNH SÁNG: montage + poster Gia đình / Thầy cô / Bạn bè -->
   <section class="stage" id="s-light">
-    <div class="montage"><video id="ltVid" muted playsinline loop preload="none"></video><div class="slides" id="ltSlides"></div></div>
     <div class="lt-card" id="ltCard">
       <div class="lt-poster"><div class="ph" id="ltImg"></div></div>
       <div class="lt-side"><small id="ltKick"></small><h2 id="ltLabel"></h2><p id="ltText"></p><div class="pbar"><i id="ltBar"></i></div></div>
       <button class="pskip" id="ltSkip">Tiếp <svg class="ic"><use href="#i-skip"/></svg></button>
     </div>
-    <div class="lt-end" id="ltEnd"><p id="ltEndTx"></p><button class="btn" id="ltNext">Tiếp tục hành trình <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+    <div class="lt-end" id="ltEnd"><div class="lt-thumbs" id="ltThumbs"></div><p id="ltEndTx"></p><button class="btn" id="ltNext">Tiếp tục hành trình <svg class="ic"><use href="#i-arrow"/></svg></button></div>
   </section>
 
   <!-- CHẶNG 4: ĐÁP CÁNH (phim 3D) -->
@@ -637,6 +652,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261130a"></script>
+<script type="module" src="js/app.js?v=20261130c"></script>
 </body>
 </html>

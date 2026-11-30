@@ -500,7 +500,8 @@ BUILD.takeoff = async ({ duration = 11, onShot = () => {}, onEnd = () => {} }) =
    mode 'memories' : trời trong, nhặt xu + lần lượt từng vật phẩm kỷ niệm. Ăn đúng vật phẩm thì game dừng (onItem), app gọi resume(gap)
                      xong thì toStorm(): đoạn phim bay vào vùng mưa rồi trả về góc nhìn chơi, dùng tiếp cho chặng 3
    mode 'storm'    : vào thẳng giông bão (khi bỏ qua chặng 2)
-   Chặng 3: showBeacon() hiện điểm sáng phía xa, flyToLight() là đoạn phim máy bay lao vào điểm sáng */
+   Chặng 3: showBeacon() hiện điểm sáng phía xa, flyToLight() là đoạn phim máy bay lao vào điểm sáng,
+            glide() là cảnh máy bay lướt trong nắng vàng (nền cho 3 poster) */
 let _glowTex = null;
 function glowTexture() {
   return _glowTex || (_glowTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,210,.9)'); gr.addColorStop(.3, 'rgba(255,220,170,.35)'); gr.addColorStop(1, 'rgba(255,200,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }));
@@ -567,6 +568,16 @@ BUILD.flight = async ({ mode = 'memories', items: ITEMS = [], onHud = () => {}, 
     rain.material.opacity = .45 * k;
   }
   weather(mode === 'storm' ? 1 : 0);
+  // trong vùng sáng: trời nắng vàng, mây sáng lại (cả khi cảnh dựng từ giông bão)
+  const wGold = { top: C('#4C78C8'), mid: C('#F6CF96'), hor: C('#FFE6BC'), bot: C('#D8B48A'), fog: C('#F4DDBA') }, goldCloud = C('#FFF1DC');
+  function golden(k) {
+    weather(0); const u = sky.material.uniforms;
+    u.top.value.lerpColors(wFrom.top, wGold.top, k); u.mid.value.lerpColors(wFrom.mid, wGold.mid, k);
+    u.hor.value.lerpColors(wFrom.hor, wGold.hor, k); u.bot.value.lerpColors(wFrom.bot, wGold.bot, k);
+    scene.fog.color.lerpColors(wFrom.fog, wGold.fog, k);
+    cloudMats.forEach(o => o.m.color.lerpColors(o.from, goldCloud, k));
+    hemi.intensity = .9;
+  }
 
   // điểm sáng phía xa (chặng 3)
   const beacon = new THREE.Group(); beacon.visible = false; beacon.position.set(0, 3, -320); scene.add(beacon);
@@ -636,6 +647,12 @@ BUILD.flight = async ({ mode = 'memories', items: ITEMS = [], onHud = () => {}, 
     // vị trí điểm sáng trên màn hình (toạ độ -1..1), để app đặt nút chạm lên đó
     beaconScreen() { if (!beacon.visible) return null; v2.copy(beacon.position).project(camera); return { x: v2.x, y: v2.y, on: v2.z < 1 }; },
     flyToLight({ duration = 4.2, onDone = () => {} } = {}) { target.x = 0; cine = { kind: 'light', t: 0, d: duration, done: onDone, w0: wK }; },
+    glide() {
+      started = false; beacon.visible = false;
+      for (const m of items) scene.remove(m); items.length = 0;
+      tiles.forEach(tl => { tl.visible = false; });   // bay trên tầng mây, không thấy thành phố
+      cine = { kind: 'glide', t: 0, d: Infinity, done() {} };
+    },
     update(dt, tt) {
       BX = Math.min(4.2, Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 7.5 * camera.aspect * .78 / .55);
       if (keys.ArrowLeft) target.x -= 9 * dt; if (keys.ArrowRight) target.x += 9 * dt;
@@ -659,6 +676,14 @@ BUILD.flight = async ({ mode = 'memories', items: ITEMS = [], onHud = () => {}, 
           const back = smooth((k - .8) / .2);
           camera.position.lerpVectors(camCine, camPlay, back); lookCine.lerp(lookPlay, back); camera.lookAt(lookCine);
           fov = THREE.MathUtils.lerp(fov, 62, back);
+        } else if (cine.kind === 'glide') {
+          // lướt trong nắng vàng: máy bay nghiêng nhẹ, camera quay chậm quanh máy bay
+          const t = cine.t; golden(smooth(t / 2.5));
+          target.x = Math.sin(t * .23) * 1.1;
+          const a = .7 + t * .085, r = 11 + Math.sin(t * .21) * 2;
+          camCine.set(J.x + Math.sin(a) * r, J.y + 1.4 + Math.sin(t * .17) * .9, J.z + Math.cos(a) * r);
+          camera.position.copy(camCine); camera.lookAt(lookCine.set(J.x, J.y + .25, J.z));
+          fov = 48; sf = 1.3;
         } else {
           // lao vào điểm sáng: điểm sáng lại gần và to dần, mây trôi nhanh, góc máy rộng ra
           const e = k * k;

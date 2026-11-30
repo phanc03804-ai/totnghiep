@@ -1,4 +1,4 @@
-import * as W from './world.js?v=20261130a'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import * as W from './world.js?v=20261130c'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -13,13 +13,18 @@ const CFG = {
   qTime: 10,
   flight: 'Thanh Xuân 2026',
   time: '15:00 – 17:30',
-  phone: '0907 592 238', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
+  phone: '0938 544 325', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
   passportPhoto: 'img/passport.jpg', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
   faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg', captain: 'img/captain-face.jpg' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
   nick: { checkin: 'C con cá', gate: 'Cường cọc cằn', captain: 'Cường cơ trưởng' },
-  // Chặng 1: video media/video1.mp4 (~20 giây, dọc 9:16). Chưa có file thì hiện thẻ tiêu đề này
-  intro: { kick: 'CHẶNG 1', title: 'Khởi hành', line: 'Những ngày đầu bỡ ngỡ.' },
+  // Chặng 1: thẻ tiêu đề + giọng Cường thu sẵn (voice). Các câu trong lines hiện lần lượt theo giọng nói,
+  // từ giây voiceFrom đến voiceTo (câu dài thì hiện lâu hơn)
+  intro: {
+    kick: 'CHẶNG 1', title: 'Khởi hành',
+    voice: 'media/intro-voice.m4a', voiceFrom: 1.1, voiceTo: 13.7,
+    lines: ['Những ngày đầu bỡ ngỡ.'],
+  },
   // Chặng 2: lần lượt từng vật phẩm bay tới; ăn được thì game dừng, hiện poster posterTime giây.
   // img: đường dẫn ảnh poster (ví dụ 'media/posters/p1.jpg'), để trống thì hiện khung chờ ảnh
   items: [
@@ -31,11 +36,11 @@ const CFG = {
   ],
   posterTime: 10,
   coinGap: 5,   // sau mỗi poster: số giây chỉ có xu, rồi mới bay tới vật phẩm tiếp theo
-  // Chặng 3: giông bão, chạm vào điểm sáng phía xa → máy bay bay vào ánh sáng → montage + 3 poster
+  // Chặng 3: giông bão, nhấn giữ điểm sáng phía xa → máy bay bay vào ánh sáng → máy bay lướt trong nắng làm nền cho 3 poster.
+  // Câu kết (end) hiện cùng 3 poster thu nhỏ
   storm: {
     words: ['Deadline', 'Thi lại', 'Áp lực điểm số', 'Mất phương hướng', 'Những đêm thức trắng', 'Khoá luận', 'Đi làm thêm', 'Lo lắng tương lai'],
     lead: 'Không có bầu trời nào chỉ toàn nắng đẹp. Đã có những lúc {cuong} chênh vênh, tưởng chừng muốn bỏ cuộc giữa vùng nhiễu động này…',
-    montage: 'media/montage-anhsang.mp4',   // video montage chạy nền khi bay vào ánh sáng (chưa có thì trình chiếu ảnh)
     posterTime: 10,
     // img: poster nhiều ảnh làm bằng Canva (dọc 4:5), ví dụ 'media/posters/giadinh.jpg'
     frames: [
@@ -256,7 +261,7 @@ paintMute();
 $('#btnMute').onclick = () => {
   AU.muted = !AU.muted; store.set('muted', AU.muted); paintMute();
   if (AU.master) AU.master.gain.value = AU.muted ? 0 : .55;
-  $('#vid').muted = AU.muted; musicLevel(MUS.vol, 200);
+  $('#vid').muted = AU.muted; $('#voice').muted = AU.muted; musicLevel(MUS.vol, 200);
 };
 
 /* ================= HỘI THOẠI KIỂU GTA ================= */
@@ -300,7 +305,7 @@ async function go(id, arg) {
   S.stage = id;
   const app = $('#app'); app.classList.remove('paper', 'film', 'blur');
   if (id === 'end' || id === 'review') app.classList.add('paper');
-  if (id === 'video' || id === 'letter' || id === 'light') app.classList.add('film');
+  if (id === 'video' || id === 'letter') app.classList.add('film');
   if (id === 'ticket') app.classList.add('blur');
   $('#btnPause').style.visibility = ['checkin', 'quiz', 'board', 'takeoff', 'video', 'fly', 'storm', 'light', 'landing', 'letter'].includes(id) ? 'visible' : 'hidden';
   const stageEl = { ticket: 's-ticket', checkin: 's-ground', quiz: 's-quiz', board: 's-ground', takeoff: 's-takeoff', video: 's-video', fly: 's-flight', storm: 's-storm', light: 's-light', landing: 's-landing', letter: 's-letter', review: 's-review', end: 's-end' }[id];
@@ -315,7 +320,7 @@ function pause(on, quiet = false) {
   if (on === PAUSE.on) return;
   PAUSE.on = on; W.setPaused(on); $('#app').classList.toggle('paused', on);
   $('#pauseOv').classList.toggle('on', on && !quiet);
-  const vids = [$('#vid'), $('#montage'), $('#ltVid')];
+  const vids = [$('#vid'), $('#voice'), $('#montage')];
   if (on) {
     PAUSE.since = performance.now(); PAUSE.vol = MUS.vol; musicLevel(.06, 300);
     PAUSE.vid = vids.filter(v => !v.paused); PAUSE.vid.forEach(v => v.pause());
@@ -486,6 +491,8 @@ ENTER.takeoff = async () => {
   musicPlay('bgm', .2); engineStart(.25);
   // mở khoá video ngay khi còn trong lượt chạm gần nhất, để lát nữa phát được có tiếng
   const v = $('#vid'); v.muted = AU.muted;
+  const a = $('#voice'); if (!a.src) { a.src = CFG.intro.voice; a.load(); }
+  a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = AU.muted; }).catch(() => {});
   const el = $('#s-takeoff'); el.classList.remove('win');
   $('#cabinCap').querySelector('h2').textContent = 'Thắt dây an toàn';
   await W.show('takeoff', {
@@ -501,29 +508,43 @@ ENTER.takeoff = async () => {
 let vidDone = null;
 ENTER.video = async () => {
   engineStop(1.5); W.clear();
-  const st = CFG.intro, v = $('#vid');
-  $('#vcKick').textContent = st.kick; $('#vcTitle').textContent = st.title; $('#vcLine').textContent = st.line;
+  const st = CFG.intro, a = $('#voice'), cap = $('#vcCap');
+  $('#vcKick').textContent = st.kick; $('#vcTitle').textContent = st.title;
   $('#tapPlay').classList.remove('on'); $('#vcard').classList.remove('on');
-  const next = () => { if (S.stage !== 'video') return; v.pause(); go('fly'); };
+  // mỗi câu một mốc thời gian, chia theo độ dài câu
+  const lines = st.lines.map(T), tot = lines.reduce((n, l) => n + l.length, 0) || 1;
+  let acc = st.voiceFrom; const marks = lines.map(l => { const m = acc; acc += (st.voiceTo - st.voiceFrom) * l.length / tot; return m; });
+  cap.innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join('');
+  const ps = [...cap.children];
+  const show = t => { let k = -1; marks.forEach((m, i) => { if (t >= m) k = i; }); ps.forEach((p, i) => { p.classList.toggle('on', i === k); p.classList.toggle('past', i < k); }); };
+  show(-1);
+  const next = () => { if (S.stage !== 'video') return; a.pause(); go('fly'); };
   vidDone = next;
+  musicPlay('bgm', .1); $('#vcard').classList.add('on'); SFX.ding();
+  a.ontimeupdate = () => show(a.currentTime);
+  a.onended = () => { show(99); setTimeout(next, 1400); };
+  if (!a.src) { a.src = st.voice; a.load(); }
   const ok = await new Promise(res => {
-    v.onloadeddata = () => res(true); v.onerror = () => res(false);
-    v.src = 'media/video1.mp4'; v.load(); setTimeout(() => res(false), 3500);
+    if (a.readyState >= 2) return res(true);
+    a.oncanplay = () => res(true); a.onerror = () => res(false); setTimeout(() => res(a.readyState >= 2), 3500);
   });
   if (S.stage !== 'video') return;
   if (ok) {
-    musicPlay(null); v.muted = AU.muted; v.currentTime = 0;
-    v.onended = next;
-    v.play().catch(() => $('#tapPlay').classList.add('on'));
+    a.muted = AU.muted; a.currentTime = 0;
+    await wait(500);
+    a.play().catch(() => $('#tapPlay').classList.add('on'));
   } else {
-    // chưa có video: hiện thẻ tiêu đề chặng vài giây
-    musicPlay('bgm', .35); v.removeAttribute('src');
-    $('#vcard').classList.add('on'); SFX.ding();
-    setTimeout(next, 4800);
+    // chưa có file giọng: chạy chữ theo đồng hồ
+    const t0 = performance.now(), iv = setInterval(() => {
+      if (S.stage !== 'video') return clearInterval(iv);
+      if (PAUSE.on) return;
+      const t = (performance.now() - t0) / 1000; show(t);
+      if (t > st.voiceTo + 1.4) { clearInterval(iv); next(); }
+    }, 100);
   }
 };
-LEAVE.video = () => { $('#vid').pause(); };
-$('#tapPlay').onclick = () => $('#vid').play().then(() => $('#tapPlay').classList.remove('on')).catch(() => {});
+LEAVE.video = () => { $('#voice').pause(); musicPlay('bgm', .35); };
+$('#tapPlay').onclick = () => $('#voice').play().then(() => $('#tapPlay').classList.remove('on')).catch(() => {});
 
 /* ================= CHẶNG 2: MỞ KHOÁ KỶ NIỆM ================= */
 let flightApi = null, posterLast = false, hintT = 0;
@@ -581,7 +602,7 @@ LEAVE.fly = () => { $('#poster').classList.remove('on'); $('#s-flight').classLis
 
 /* ================= CHẶNG 3: GIÔNG BÃO → ĐIỂM SÁNG ================= */
 let stormApi = null;
-const ST = { loop: 0, timers: [], flying: false };
+const ST = { loop: 0, timers: [], flying: false, holdT: 0 };
 const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 ENTER.storm = async (arg) => {
   const s = CFG.storm;
@@ -615,7 +636,18 @@ ENTER.storm = async (arg) => {
     el.style.left = (b.x + 1) * 50 + '%'; el.style.top = (1 - b.y) * 50 + '%';
   }, 33);
 };
-$('#stBeacon').onclick = () => {
+// nhấn giữ HOLD giây vào điểm sáng thì máy bay bay tới đó; thả tay sớm thì huỷ
+const HOLD = 1.2;
+const holdEnd = () => { clearTimeout(ST.holdT); $('#stBeacon').classList.remove('hold'); };
+$('#stBeacon').addEventListener('pointerdown', e => {
+  if (ST.flying || !stormApi) return;
+  e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  $('#stBeacon').classList.add('hold'); vibrate(15); SFX.blip(1);
+  clearTimeout(ST.holdT); ST.holdT = setTimeout(() => { if (PAUSE.on) return holdEnd(); holdEnd(); flyToBeacon(); }, HOLD * 1000);
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => $('#stBeacon').addEventListener(n, holdEnd));
+$('#stBeacon').addEventListener('contextmenu', e => e.preventDefault());
+function flyToBeacon() {
   if (ST.flying || !stormApi) return; ST.flying = true;
   SFX.star(); vibrate([30, 40, 80]);
   $('#stBeacon').classList.remove('on'); $('#stTap').classList.remove('on');
@@ -626,32 +658,23 @@ $('#stBeacon').onclick = () => {
     onDone: async () => {
       if (S.stage !== 'storm') return;
       $('#whiteout').classList.add('on'); await wait(900);
-      go('light'); setTimeout(() => $('#whiteout').classList.remove('on'), 400);
+      go('light', { api: stormApi }); setTimeout(() => $('#whiteout').classList.remove('on'), 400);
     },
   });
-};
-LEAVE.storm = () => { clearInterval(ST.loop); ST.timers.forEach(clearTimeout); stormApi = null; };
-
-/* ================= TRONG ÁNH SÁNG: MONTAGE + POSTER GIA ĐÌNH / THẦY CÔ / BẠN BÈ ================= */
-const LT = { i: 0, typeT: 0, slideT: 0 };
-function lightMontage() {
-  const v = $('#ltVid'), box = $('#ltSlides');
-  box.innerHTML = ''; clearInterval(LT.slideT);
-  const slides = () => {
-    box.innerHTML = CFG.montageFallback.map(src => `<div style="background-image:url(${src})"></div>`).join('');
-    const ds = [...box.children]; let i = 0; if (!ds.length) return;
-    ds[0].classList.add('on');
-    LT.slideT = setInterval(() => { if (PAUSE.on) return; ds[i].classList.remove('on'); i = (i + 1) % ds.length; ds[i].classList.add('on'); }, 3500);
-  };
-  v.onloadeddata = () => { box.innerHTML = ''; clearInterval(LT.slideT); v.play().catch(() => {}); };
-  v.onerror = slides;
-  v.src = CFG.storm.montage; v.load();
 }
-ENTER.light = () => {
-  W.clear(); engineStop(2); musicPlay('bgm', .5);
+LEAVE.storm = () => { holdEnd(); clearInterval(ST.loop); ST.timers.forEach(clearTimeout); stormApi = null; };
+
+/* ================= TRONG ÁNH SÁNG: MÁY BAY LƯỚT TRONG NẮNG + POSTER GIA ĐÌNH / THẦY CÔ / BẠN BÈ ================= */
+const LT = { i: 0, typeT: 0 };
+ENTER.light = async (arg) => {
+  engineStart(.22); musicPlay('bgm', .5);
   $('#ltEnd').classList.remove('on'); $('#ltCard').classList.remove('on');
-  lightMontage(); LT.i = 0;
-  setTimeout(() => S.stage === 'light' && showFrame(), 700);
+  LT.i = 0;
+  // đi tiếp từ chặng 3 thì dùng luôn cảnh bay đó; vào thẳng thì dựng cảnh bay mới
+  const api = (arg && arg.api) || await W.show('flight', { mode: 'memories' });
+  if (S.stage !== 'light') return;
+  api && api.glide();
+  setTimeout(() => S.stage === 'light' && showFrame(), 1400);
 };
 function showFrame() {
   const f = CFG.storm.frames[LT.i], card = $('#ltCard');
@@ -670,12 +693,17 @@ function nextFrame() {
   $('#ltCard').classList.remove('on'); clearTimeout(LT.typeT);
   LT.i++;
   if (LT.i < CFG.storm.frames.length) setTimeout(() => S.stage === 'light' && showFrame(), 600);
-  else setTimeout(() => { if (S.stage !== 'light') return; $('#ltEndTx').textContent = T(CFG.storm.end); $('#ltEnd').classList.add('on'); SFX.star(); }, 600);
+  else setTimeout(() => {
+    if (S.stage !== 'light') return;
+    // câu kết kèm 3 poster vừa chiếu
+    $('#ltThumbs').innerHTML = CFG.storm.frames.map(f => `<div class="th"><div class="ph"${f.img ? ` style="background-image:url(${f.img})"` : ''}>${f.img ? '' : icon('heart')}</div><span>${esc(f.label)}</span></div>`).join('');
+    $('#ltEndTx').textContent = T(CFG.storm.end); $('#ltEnd').classList.add('on'); SFX.star();
+  }, 600);
 }
 $('#ltBar').addEventListener('animationend', nextFrame);
 $('#ltSkip').onclick = () => { SFX.blip(3); nextFrame(); };
 $('#ltNext').onclick = () => go('landing');
-LEAVE.light = () => { clearTimeout(LT.typeT); clearInterval(LT.slideT); $('#ltVid').pause(); };
+LEAVE.light = () => { clearTimeout(LT.typeT); };
 
 /* ================= CHẶNG 4: ĐÁP CÁNH AN TOÀN ================= */
 ENTER.landing = async () => {
