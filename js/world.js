@@ -595,7 +595,12 @@ BUILD.flight = async ({ mode = 'memories', items: ITEMS = [], onHud = () => {}, 
   const coinFace = canvasTex(128, 128, (g) => { g.fillStyle = '#FFC83D'; g.fillRect(0, 0, 128, 128); g.font = `900 80px ${FONT}`; g.fillStyle = '#B87900'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₫', 64, 68); });
   const coinFaceMat = new THREE.MeshStandardMaterial({ map: coinFace, metalness: .8, roughness: .22, envMap: env, emissive: '#A06A00', emissiveIntensity: .5 });
   function makeCoin() { const m = new THREE.Group(); const c = new THREE.Mesh(coinGeo, [coinMat, coinFaceMat, coinFaceMat]); c.rotation.x = Math.PI / 2; m.add(c); const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#FFD27A', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 })); gl.scale.set(2.6, 2.6, 1); m.add(gl); m.userData = { kind: 'coin', r: .95 }; return m; }
-  const itemTex = ITEMS.map(it => emojiTex(it.emoji || '⭐'));
+  // vật phẩm: dùng ảnh icon nếu có file, chưa có thì vẽ emoji
+  const itemTex = ITEMS.map(it => {
+    const tx = emojiTex(it.emoji || '⭐');
+    if (it.icon) new THREE.TextureLoader().load(it.icon, t => { tx.image = t.image; tx.needsUpdate = true; }, undefined, () => {});
+    return tx;
+  });
   function makeItem(k) {
     const m = new THREE.Group();
     const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#FFE9A8', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); gl.scale.set(5.5, 5.5, 1); m.add(gl);
