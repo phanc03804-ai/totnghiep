@@ -1,4 +1,5 @@
-import * as W from './world.js?v=20261130e'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import * as W from './world.js?v=20261130f'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261130f';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -30,15 +31,16 @@ const CFG = {
     ],
   },
   // Chặng 2: lần lượt từng vật phẩm bay tới; ăn được thì game dừng, hiện poster posterTime giây.
-  // img: đường dẫn ảnh poster (ví dụ 'media/posters/p1.jpg'), để trống thì hiện khung chờ ảnh
+  // photos: nhóm ảnh trong js/photos.js – poster tự chạy hết ảnh của nhóm (ảnh ngang 2 tấm một khung, ảnh dọc 1 tấm)
   // icon: ảnh vật phẩm bay tới (PNG nền trong), chưa có file thì dùng emoji
   items: [
-    { emoji: '⭐', icon: 'img/items/doan.png', name: 'Logo Đoàn', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đại gia đình Đoàn khoa Ngoại Ngữ', text: 'Bước vào Đoàn khoa Ngoại Ngữ, nơi Cường tìm thấy một đại gia đình thứ hai – cùng chạy chương trình, cùng trưởng thành và lưu giữ những năm tháng rực rỡ nhất.', img: '' },
-    { emoji: '📚', name: 'Cuốn giáo trình', kind: 'ĐỒNG HÀNH', title: 'Những người bạn đầu tiên', text: 'Từ những ngày đầu bỡ ngỡ đến khi trở thành "cạ cứng", luôn kề vai sát cánh, hỗ trợ nhau từ bài vở trên lớp đến từng đồ án khó nhằn.', img: '' },
-    { emoji: '🏆', name: 'Chiếc cúp', kind: 'DẤU ẤN ĐẦU TIÊN', title: 'Quả ngọt nỗ lực', text: 'Những thành tích đầu tiên đạt được tại trường – minh chứng cho những đêm thức trắng cố gắng và là động lực để Cường tin vào chính mình hơn.', img: '' },
-    { emoji: '💼', name: 'Cặp tài liệu', kind: 'ĐAM MÊ', title: 'Công việc yêu thích dưới mái trường', text: 'Được làm công việc mình thực sự yêu thích ngay tại trường – nơi mỗi ngày đi học, đi làm đều tràn đầy năng lượng và niềm vui.', img: '' },
+    { emoji: '⭐', icon: 'img/items/doan.png', name: 'Logo Đoàn', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đại gia đình Đoàn khoa Ngoại Ngữ', text: 'Bước vào Đoàn khoa Ngoại Ngữ, nơi Cường tìm thấy một đại gia đình thứ hai – cùng chạy chương trình, cùng trưởng thành và lưu giữ những năm tháng rực rỡ nhất.', photos: 'doan' },
+    { emoji: '📚', name: 'Cuốn giáo trình', kind: 'ĐỒNG HÀNH', title: 'Những người bạn đầu tiên', text: 'Từ những ngày đầu bỡ ngỡ đến khi trở thành "cạ cứng", luôn kề vai sát cánh, hỗ trợ nhau từ bài vở trên lớp đến từng đồ án khó nhằn.', photos: 'ban-dau' },
+    { emoji: '🏆', name: 'Chiếc cúp', kind: 'DẤU ẤN ĐẦU TIÊN', title: 'Quả ngọt nỗ lực', text: 'Những thành tích đầu tiên đạt được tại trường – minh chứng cho những đêm thức trắng cố gắng và là động lực để Cường tin vào chính mình hơn.', photos: 'thanh-tich' },
+    { emoji: '💼', name: 'Cặp tài liệu', kind: 'ĐAM MÊ', title: 'Công việc yêu thích dưới mái trường', text: 'Được làm công việc mình thực sự yêu thích ngay tại trường – nơi mỗi ngày đi học, đi làm đều tràn đầy năng lượng và niềm vui.', photos: 'cong-viec' },
   ],
-  posterTime: 10,
+  posterTime: 10,   // thời gian tối thiểu mỗi poster; nhiều ảnh thì kéo dài cho đủ slideTime giây mỗi khung
+  slideTime: 2.2,
   coinGap: 5,   // sau mỗi poster: số giây chỉ có xu, rồi mới bay tới vật phẩm tiếp theo
   // Chặng 3: giông bão, nhấn giữ điểm sáng phía xa → máy bay bay vào ánh sáng → máy bay lướt trong nắng làm nền cho 3 poster.
   // Câu kết (end) hiện cùng 3 poster thu nhỏ
@@ -46,18 +48,18 @@ const CFG = {
     words: ['Deadline', 'Thi lại', 'Áp lực điểm số', 'Mất phương hướng', 'Những đêm thức trắng', 'Khoá luận', 'Đi làm thêm', 'Lo lắng tương lai'],
     lead: 'Không có bầu trời nào chỉ toàn nắng đẹp. Đã có những lúc {cuong} chênh vênh, tưởng chừng muốn bỏ cuộc giữa vùng nhiễu động này…',
     posterTime: 10,
-    // img: poster nhiều ảnh làm bằng Canva (dọc 4:5), ví dụ 'media/posters/giadinh.jpg'
+    // photos: nhóm ảnh trong js/photos.js
     frames: [
-      { label: 'Gia đình', img: '', text: 'Những cuộc gọi đường dài hỏi han "dạo này ăn uống sao rồi, có mệt lắm không", những chuyến xe gửi vội chút quà quê lên thành phố, và cả nỗi lo của ba mẹ nơi quê nhà chưa bao giờ nói hết thành lời. Dù ở cách xa, gia đình vẫn luôn là điểm tựa bình yên nhất để {cuong} vững vàng bước tiếp.' },
-      { label: 'Thầy cô', img: '', text: 'Không chỉ là những bài giảng trên lớp, mà còn là những lần thầy cô kiên nhẫn góp ý từng chút một, động viên mỗi khi {cuong} thấy chùn bước. Chính sự tin tưởng của thầy cô đã giúp {cuong} nhận ra mình làm được nhiều hơn mình từng nghĩ.' },
-      { label: 'Bạn bè', img: '', text: 'Những tối cùng nhau thức trắng chạy deadline, những lúc rủ nhau đi ăn vội sau giờ học hay chỉ đơn giản là ngồi nghe nhau than thở chuyện đời. Có tụi bạn đi cùng, quãng đường sinh viên bớt chông chênh đi rất nhiều.' },
+      { label: 'Gia đình', photos: 'gia-dinh', text: 'Những cuộc gọi đường dài hỏi han "dạo này ăn uống sao rồi, có mệt lắm không", những chuyến xe gửi vội chút quà quê lên thành phố, và cả nỗi lo của ba mẹ nơi quê nhà chưa bao giờ nói hết thành lời. Dù ở cách xa, gia đình vẫn luôn là điểm tựa bình yên nhất để {cuong} vững vàng bước tiếp.' },
+      { label: 'Thầy cô', photos: 'thay-co', text: 'Không chỉ là những bài giảng trên lớp, mà còn là những lần thầy cô kiên nhẫn góp ý từng chút một, động viên mỗi khi {cuong} thấy chùn bước. Chính sự tin tưởng của thầy cô đã giúp {cuong} nhận ra mình làm được nhiều hơn mình từng nghĩ.' },
+      { label: 'Bạn bè', photos: 'ban-be', text: 'Những tối cùng nhau thức trắng chạy deadline, những lúc rủ nhau đi ăn vội sau giờ học hay chỉ đơn giản là ngồi nghe nhau than thở chuyện đời. Có tụi bạn đi cùng, quãng đường sinh viên bớt chông chênh đi rất nhiều.' },
     ],
     end: 'Hóa ra {cuong} chưa bao giờ đi một mình. Cảm ơn gia đình từ phương xa, cảm ơn thầy cô và những người bạn đã luôn ở đó, tiếp thêm sức mạnh để {cuong} đi trọn vẹn qua những ngày giông bão nhất.',
   },
   // Chặng 4: ảnh lễ phục cử nhân (chưa có thì dùng ảnh Cường tách nền)
   gradPhoto: 'img/grad.jpg',
-  // Thư cảm ơn chạy trên nền media/montage.mp4 (30–45 giây). Chưa có thì trình chiếu các ảnh dưới đây
-  montageFallback: ['media/cards/c1.jpg', 'media/cards/c2.jpg', 'media/cards/c3.jpg', 'media/cards/c4.jpg', 'media/cards/c5.jpg', 'media/cards/c6.jpg'],
+  // Thư cảm ơn: nhạc tách từ video montage của Cường + trình chiếu mờ toàn bộ ảnh (ảnh ngang 3 tấm một khung, ảnh dọc 1 tấm)
+  montage: { groups: ['doan', 'ban-dau', 'thanh-tich', 'cong-viec', 'gia-dinh', 'thay-co', 'ban-be'], every: 3.2 },
   // thư cảm ơn cuối: mỗi nhóm một lá (lá "friend" dùng chung cho bạn bè, crush và "khác")
   letters: {
     family: 'Gửi gia đình thương yêu của con,\n\nHành trình những năm tháng cao đẳng của con cuối cùng cũng đã hạ cánh an toàn. Sau mỗi chặng bay mệt mỏi luôn là những bữa cơm chờ cửa, những lời hỏi han, và cả những hy sinh thầm lặng mà ba mẹ/gia đình chẳng bao giờ kể ra.\n\nCảm ơn gia đình đã luôn là đường băng vững chắc nhất để con dám ước mơ và cất cánh. Tấm bằng tốt nghiệp này mang tên con, nhưng niềm tự hào này là của cả nhà mình!',
@@ -224,7 +226,7 @@ function houseStep(s, t) {
   if (i % 4 === 2) ch.forEach(m => { synthTone('sawtooth', mtof(m), t, .17, .05, 2400); synthTone('sawtooth', mtof(m) * 1.006, t, .17, .04, 2400); });
   if (up) { const arp = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2] + 12, ch[0] + 12]; synthTone('square', mtof(arp[i % 6] + 12), t, .09, .045, 5000); }
 }
-const TRACKS = { bgm: { el: $('#bgm'), fn: songStep, bpm: 116 }, game: { el: $('#gameMusic'), fn: houseStep, bpm: 128 } };
+const TRACKS = { bgm: { el: $('#bgm'), fn: songStep, bpm: 116 }, game: { el: $('#gameMusic'), fn: houseStep, bpm: 128 }, memo: { el: $('#memoMusic'), fn: songStep, bpm: 116 } };
 const MUS = { cur: null, vol: .5, started: false, want: 'bgm' };
 const hasFile = el => el && !el.error && el.networkState !== 3;
 function fadeEl(el, to, ms, then) {
@@ -324,7 +326,7 @@ function pause(on, quiet = false) {
   if (on === PAUSE.on) return;
   PAUSE.on = on; W.setPaused(on); $('#app').classList.toggle('paused', on);
   $('#pauseOv').classList.toggle('on', on && !quiet);
-  const vids = [$('#vid'), $('#voice'), $('#montage')];
+  const vids = [$('#vid'), $('#voice')];
   if (on) {
     PAUSE.since = performance.now(); PAUSE.vol = MUS.vol; musicLevel(.06, 300);
     PAUSE.vid = vids.filter(v => !v.paused); PAUSE.vid.forEach(v => v.pause());
@@ -576,20 +578,53 @@ $('#fStart').onclick = () => {
   $('#dragHint').classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => $('#dragHint').classList.remove('on'), 3500);
   flightApi && flightApi.start();
 };
-// game dừng, bật poster kỷ niệm trong CFG.posterTime giây
+/* ================= TRÌNH CHIẾU ẢNH (poster + montage) ================= */
+// ảnh của các nhóm thành từng khung: ảnh dọc đứng một mình, ảnh ngang xếp chồng perLand tấm một khung
+function photoSlides(groups, perLand) {
+  const out = [];
+  for (const g of [].concat(groups)) {
+    const list = (PHOTOS[g] || []).map(([f, o]) => ({ src: `media/photos/${g}/${f}`, o }));
+    const land = list.filter(p => p.o === 'l');
+    let buf = [];
+    list.forEach(p => {
+      if (p.o === 'p') out.push([p.src]);
+      else { buf.push(p.src); if (buf.length === perLand) { out.push(buf); buf = []; } }
+    });
+    // khung cuối còn thiếu ảnh ngang thì mượn lại ảnh đầu nhóm cho đủ
+    if (buf.length) { let k = 0; while (buf.length < perLand && land.length > buf.length) buf.push(land[k++].src); out.push(buf); }
+  }
+  return out;
+}
+const coverOf = g => { const l = PHOTOS[g] || [], p = l.find(x => x[1] === 'p') || l[0]; return p ? `media/photos/${g}/${p[0]}` : ''; };
+// chạy các khung trong box, mỗi khung every giây rồi mờ dần sang khung sau; ảnh chỉ tải trước 1 khung. Trả về hàm dừng
+function slideshow(box, slides, every, loop = true) {
+  box.innerHTML = slides.map(s => `<div class="sl">${s.map(src => `<i data-src="${src}"></i>`).join('')}</div>`).join('');
+  const ds = [...box.children]; if (!ds.length) return () => {};
+  const load = d => d && d.querySelectorAll('i[data-src]').forEach(i => { i.style.backgroundImage = `url('${i.dataset.src}')`; i.removeAttribute('data-src'); });
+  let i = 0; ds[0].classList.add('on'); load(ds[0]); load(ds[1]);
+  const t = setInterval(() => {
+    if (PAUSE.on || (!loop && i === ds.length - 1)) return;
+    ds[i].classList.remove('on'); i = (i + 1) % ds.length; ds[i].classList.add('on'); load(ds[(i + 1) % ds.length]);
+  }, every * 1000);
+  return () => clearInterval(t);
+}
+const slideDur = (n, min) => Math.max(min, n * CFG.slideTime + 1);
+
+// game dừng, bật poster kỷ niệm chạy hết ảnh của vật phẩm
+let posterStop = () => {};
 function showPoster(k, last) {
-  const it = CFG.items[k];
-  $('#pImg').style.backgroundImage = it.img ? `url(${it.img})` : '';
-  $('#pImg').innerHTML = it.img ? '' : `<div class="empty"><span>${it.emoji}</span>Ảnh sẽ được thêm sau</div>`;
+  const it = CFG.items[k], slides = photoSlides(it.photos || [], 2);
+  posterStop(); posterStop = slideshow($('#pImg'), slides, CFG.slideTime, false);
+  if (!slides.length) $('#pImg').innerHTML = `<div class="empty"><span>${it.emoji}</span>Ảnh sẽ được thêm sau</div>`;
   $('#pKind').textContent = it.kind; $('#pTitle').textContent = it.title; $('#pText').textContent = T(it.text);
   const bar = $('#pBar'), ov = $('#poster');
-  bar.style.animationDuration = CFG.posterTime + 's';
+  bar.style.animationDuration = slideDur(slides.length, CFG.posterTime) + 's';
   ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
   posterLast = last; musicLevel(.2); engineStart(.12);
 }
 function closePoster() {
   const ov = $('#poster'); if (!ov.classList.contains('on')) return;
-  ov.classList.remove('on');
+  ov.classList.remove('on'); posterStop();
   if (posterLast) return stage2Done();
   musicLevel(.45); engineStart(.38); flightApi && flightApi.resume(CFG.coinGap);
 }
@@ -602,7 +637,7 @@ function stage2Done() {
   setTimeout(SFX.thunder, 2600); setTimeout(() => vibrate([40, 60, 40]), 2600);
   flightApi.toStorm({ duration: 7, onDone: () => { if (S.stage === 'fly') go('storm', { api: flightApi }); } });
 }
-LEAVE.fly = () => { $('#poster').classList.remove('on'); $('#s-flight').classList.remove('cine'); clearTimeout(hintT); };
+LEAVE.fly = () => { $('#poster').classList.remove('on'); posterStop(); $('#s-flight').classList.remove('cine'); clearTimeout(hintT); };
 
 /* ================= CHẶNG 3: GIÔNG BÃO → ĐIỂM SÁNG ================= */
 let stormApi = null;
@@ -669,7 +704,7 @@ function flyToBeacon() {
 LEAVE.storm = () => { holdEnd(); clearInterval(ST.loop); ST.timers.forEach(clearTimeout); stormApi = null; };
 
 /* ================= TRONG ÁNH SÁNG: MÁY BAY LƯỚT TRONG NẮNG + POSTER GIA ĐÌNH / THẦY CÔ / BẠN BÈ ================= */
-const LT = { i: 0, typeT: 0 };
+const LT = { i: 0, typeT: 0, stop: () => {} };
 ENTER.light = async (arg) => {
   engineStart(.22); musicPlay('bgm', .5);
   $('#ltEnd').classList.remove('on'); $('#ltCard').classList.remove('on');
@@ -681,11 +716,12 @@ ENTER.light = async (arg) => {
   setTimeout(() => S.stage === 'light' && showFrame(), 1400);
 };
 function showFrame() {
-  const f = CFG.storm.frames[LT.i], card = $('#ltCard');
-  $('#ltImg').style.backgroundImage = f.img ? `url(${f.img})` : '';
-  $('#ltImg').innerHTML = f.img ? '' : `<div class="empty">${icon('heart')}Poster ${esc(f.label)}<br>sẽ được thêm sau</div>`;
+  const f = CFG.storm.frames[LT.i], card = $('#ltCard'), slides = photoSlides(f.photos || [], 2);
+  LT.stop(); LT.stop = slideshow($('#ltImg'), slides, CFG.slideTime, false);
+  if (!slides.length) $('#ltImg').innerHTML = `<div class="empty">${icon('heart')}Ảnh ${esc(f.label)}<br>sẽ được thêm sau</div>`;
   $('#ltKick').textContent = `${LT.i + 1}/${CFG.storm.frames.length}`; $('#ltLabel').textContent = f.label;
-  $('#ltBar').style.animationDuration = CFG.storm.posterTime + 's';
+  // đủ thời gian chạy hết ảnh và gõ xong lời kể
+  $('#ltBar').style.animationDuration = Math.max(slideDur(slides.length, CFG.storm.posterTime), T(f.text).length * .038 + 3.5) + 's';
   card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); SFX.ding();
   // lời kể chạy từng chữ bên cạnh poster
   const full = T(f.text), el = $('#ltText'); let i = 0; el.textContent = ''; clearTimeout(LT.typeT);
@@ -694,20 +730,20 @@ function showFrame() {
 }
 function nextFrame() {
   if (S.stage !== 'light' || !$('#ltCard').classList.contains('on')) return;
-  $('#ltCard').classList.remove('on'); clearTimeout(LT.typeT);
+  $('#ltCard').classList.remove('on'); clearTimeout(LT.typeT); setTimeout(LT.stop, 700);
   LT.i++;
   if (LT.i < CFG.storm.frames.length) setTimeout(() => S.stage === 'light' && showFrame(), 600);
   else setTimeout(() => {
     if (S.stage !== 'light') return;
     // câu kết kèm 3 poster vừa chiếu
-    $('#ltThumbs').innerHTML = CFG.storm.frames.map(f => `<div class="th"><div class="ph"${f.img ? ` style="background-image:url(${f.img})"` : ''}>${f.img ? '' : icon('heart')}</div><span>${esc(f.label)}</span></div>`).join('');
+    $('#ltThumbs').innerHTML = CFG.storm.frames.map(f => { const c = coverOf(f.photos); return `<div class="th"><div class="ph"${c ? ` style="background-image:url('${c}')"` : ''}>${c ? '' : icon('heart')}</div><span>${esc(f.label)}</span></div>`; }).join('');
     $('#ltEndTx').textContent = T(CFG.storm.end); $('#ltEnd').classList.add('on'); SFX.star();
   }, 600);
 }
 $('#ltBar').addEventListener('animationend', nextFrame);
 $('#ltSkip').onclick = () => { SFX.blip(3); nextFrame(); };
 $('#ltNext').onclick = () => go('landing');
-LEAVE.light = () => { clearTimeout(LT.typeT); };
+LEAVE.light = () => { clearTimeout(LT.typeT); LT.stop(); };
 
 /* ================= CHẶNG 4: ĐÁP CÁNH AN TOÀN ================= */
 ENTER.landing = async () => {
@@ -728,24 +764,11 @@ ENTER.landing = async () => {
 
 $('#ldNext').onclick = () => go('letter');
 
-/* ================= THƯ CẢM ƠN TRÊN NỀN MONTAGE ================= */
-let letterT = 0, slideT = 0;
-function montageStart() {
-  const v = $('#montage'), box = $('#slides');
-  box.innerHTML = ''; clearInterval(slideT);
-  v.onloadeddata = () => { box.innerHTML = ''; clearInterval(slideT); v.play().catch(() => {}); };
-  v.onerror = () => {
-    // chưa có media/montage.mp4: trình chiếu ảnh kỷ niệm thay thế
-    box.innerHTML = CFG.montageFallback.map(src => `<div style="background-image:url(${src})"></div>`).join('');
-    const ds = [...box.children]; let i = 0;
-    if (!ds.length) return;
-    ds[0].classList.add('on');
-    slideT = setInterval(() => { ds[i].classList.remove('on'); i = (i + 1) % ds.length; ds[i].classList.add('on'); }, 4500);
-  };
-  v.src = 'media/montage.mp4'; v.load();
-}
+/* ================= THƯ CẢM ƠN TRÊN NỀN MONTAGE ẢNH ================= */
+let letterT = 0, montageStop = () => {};
 ENTER.letter = () => {
-  musicPlay('bgm', .45); W.clear(); montageStart();
+  musicPlay('memo', .8); W.clear();
+  montageStop(); montageStop = slideshow($('#slides'), photoSlides(CFG.montage.groups, 3), CFG.montage.every);
   const el = $('#letterTxt'), full = T(CFG.letters[relNow().letter] || CFG.letters.friend); let i = 0;
   $('#letterBtn').classList.remove('on'); el.innerHTML = '<span class="cur"></span>'; clearTimeout(letterT);
   const tick = () => {
@@ -758,7 +781,7 @@ ENTER.letter = () => {
   };
   letterT = setTimeout(tick, 1200);
 };
-LEAVE.letter = () => { clearTimeout(letterT); clearInterval(slideT); $('#montage').pause(); };
+LEAVE.letter = () => { clearTimeout(letterT); montageStop(); };
 $('#letterBtn').onclick = () => go('review');
 
 /* ================= ĐÁNH GIÁ CHUYẾN BAY ================= */
@@ -797,7 +820,7 @@ ENTER.end = async () => {
   $('#ivName').textContent = G.name || '—';
   $('#ivNote').textContent = T(CFG.venueNote); $('#ivNote').hidden = !CFG.venueNote;
   $('#ivPhoneRow').style.display = CFG.phone ? '' : 'none';
-  $('#ivPhone').textContent = CFG.phone; $('#ivPhone').href = 'tel:' + CFG.phone.replace(/\s/g, '');
+  $$('.cfg-phone').forEach(a => { a.textContent = CFG.phone; a.href = 'tel:' + CFG.phone.replace(/\s/g, ''); });
   $('#scoreline').innerHTML = `<div>Kỷ niệm<b>${fmt(S.game)}</b></div><div>Hạng vé<b>${S.cls === 'biz' ? '+20K' : '—'}</b></div><div>Tổng<b>${fmt(total)}</b></div>`;
   loadWall();
 };
@@ -814,6 +837,7 @@ async function loadWall() {
 }
 $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#wallRv').hidden = b.dataset.t !== 'rv'; $('#wallLb').hidden = b.dataset.t !== 'lb'; });
 $('#btnWish').onclick = () => go('review');
+$('#btnGuide').onclick = () => $('#guide').scrollIntoView({ behavior: 'smooth', block: 'start' });
 $('#wAgain').onclick = () => go('ticket');
 $('#wFly').onclick = () => go('fly');
 

@@ -220,7 +220,12 @@ p{margin:.45em 0;line-height:1.55}
 .poster-ov.on{opacity:1;pointer-events:auto}
 .poster{width:100%;max-width:330px;background:#FFFDF8;border-radius:6px;padding:12px 12px 16px;box-shadow:0 30px 70px rgba(0,0,0,.55);transform:rotate(-2deg) scale(.9);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
 .poster-ov.on .poster{transform:rotate(-2deg)}
-.poster .ph{aspect-ratio:4/4.4;border-radius:3px;background:center/cover #E9E1D2;display:grid;place-items:center;overflow:hidden}
+.poster .ph{position:relative;aspect-ratio:4/4.4;border-radius:3px;background:center/cover #E9E1D2;display:grid;place-items:center;overflow:hidden}
+/* trình chiếu ảnh: mỗi khung 1 ảnh dọc hoặc vài ảnh ngang xếp chồng, mờ dần sang khung sau */
+.sl{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;opacity:0;transition:opacity 1.1s}
+.sl.on{opacity:1;animation:kb 7s linear forwards}
+.sl i{flex:1;min-height:0;background:center/cover #E9E1D2}
+.app.paused .sl.on{animation-play-state:paused}
 .poster .ph .empty{text-align:center;color:#9A8466;font-size:12px;font-weight:600}
 .poster .ph .empty span{display:block;font-size:64px;line-height:1.1;margin-bottom:6px}
 .poster .pb{padding:12px 4px 0}
@@ -288,7 +293,7 @@ p{margin:.45em 0;line-height:1.55}
 .lt-card.on{opacity:1}
 .lt-poster{width:min(100%,calc((100vh - 330px) * .8),430px);background:#FFFDF8;padding:8px;border-radius:5px;box-shadow:0 30px 70px rgba(0,0,0,.6);transform:rotate(-1.5deg) scale(.92);transition:transform .7s cubic-bezier(.2,1.3,.4,1)}
 .lt-card.on .lt-poster{transform:rotate(-1.5deg)}
-.lt-poster .ph{aspect-ratio:4/5;border-radius:3px;background:center/cover #E9E1D2;display:grid;place-items:center}
+.lt-poster .ph{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:3px;background:center/cover #E9E1D2;display:grid;place-items:center}
 .lt-poster .empty{text-align:center;color:#9A8466;font-size:13px;font-weight:600;line-height:1.5}
 .lt-poster .empty .ic{display:block;width:40px;height:40px;margin:0 auto 8px;color:#D9A86C}
 .lt-side{width:100%;max-width:430px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
@@ -333,9 +338,10 @@ p{margin:.45em 0;line-height:1.55}
 /* ---------- thư cảm ơn trên nền montage ---------- */
 #s-letter{z-index:29;background:#05070D}
 .montage{position:absolute;inset:0;overflow:hidden}
-.montage video,.montage .slides div{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(3px) brightness(.5)}
-.montage .slides div{background:center/cover;opacity:0;transition:opacity 1.4s}
-.montage .slides div.on{opacity:1;animation:kb 7s linear forwards}
+.montage .slides{position:absolute;inset:0}
+.montage .sl{gap:4px;filter:brightness(.5) blur(1.5px);transition:opacity 1.6s}
+.montage .sl i{background-color:#05070D}
+.montage::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,13,.45),rgba(5,7,13,.1) 35%,rgba(5,7,13,.1) 65%,rgba(5,7,13,.6))}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.1)}}
 .letter{position:absolute;left:24px;right:24px;top:96px;bottom:110px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .letter .lt{font-family:var(--serif);font-style:italic;font-weight:500;font-size:20px;line-height:1.65;color:#fff;white-space:pre-wrap;text-shadow:0 2px 14px rgba(0,0,0,.85)}
@@ -398,6 +404,32 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
 .lbr{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:12px 14px;border:1px solid var(--line);margin-top:8px;font-weight:600}
 .lbr .r{font-family:var(--serif);width:28px;text-align:center;color:var(--gold);font-size:18px}
 .lbr .n{flex:1;color:var(--navy)}
+/* cẩm nang khách mời */
+.guide{margin-top:28px;scroll-margin-top:84px}
+.gd-hd{background:var(--navy);color:#fff;border-radius:20px;padding:20px 18px}
+.gd-hd .kick{color:var(--gold-l)}
+.gd-hd h2{color:#fff;font-size:23px}
+.gd-hd p{margin:8px 0 0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.82)}
+.gd-chips{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.gd-chips span{background:rgba(255,255,255,.1);border:1px solid rgba(233,207,150,.3);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
+.gd-sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.gd-sec h3{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--navy);margin:0}
+.gd-sec h3 span{font-size:20px}
+.gd-sub{margin:2px 0 4px 30px;font-size:12.5px;color:var(--muted);font-style:italic}
+.gd-park{border-top:1px dashed var(--line);padding:10px 0 9px;margin-top:6px}
+.gd-park b{display:block;color:var(--navy);font-size:14.5px}
+.gd-park b i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--gold);color:#fff;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:2px}
+.gd-park span{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.gd-park em{display:block;font-style:normal;font-size:13px;color:#4A5064;margin-top:4px;line-height:1.45}
+.gd-park.best{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gd-pt{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.gd-pt b{color:var(--navy);font-size:14.5px}
+.gd-pt p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#4A5064}
+.gd-ft{text-align:center;background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.gd-ft small{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.gd-ft a{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--navy)}
+.gd-ft span{color:var(--muted);font-size:13px;margin-left:4px}
+.gd-ft p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#4A5064}
 .lbr .v{font-weight:700;font-size:13px;color:var(--blue)}
 
 .toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) translateY(160px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:50;transition:transform .35s;white-space:nowrap;border:1px solid var(--stroke)}
@@ -580,7 +612,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
 
   <!-- THƯ CẢM ƠN TRÊN NỀN MONTAGE -->
   <section class="stage" id="s-letter">
-    <div class="montage"><video id="montage" muted playsinline loop preload="none"></video><div class="slides" id="slides"></div></div>
+    <div class="montage"><div class="slides" id="slides"></div></div>
     <div class="letter"><div class="lt" id="letterTxt"></div></div>
     <button class="btn letter-btn" id="letterBtn">Đánh giá chuyến bay <svg class="ic"><use href="#i-arrow"/></svg></button>
   </section>
@@ -608,19 +640,58 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
         <p class="iv-msg" id="ivMsg"></p>
         <div class="iv-row"><svg class="ic"><use href="#i-clock"/></svg><div><small>THỜI GIAN</small><b>15:00 – 17:30 · Thứ Ba, 08/12/2026</b></div></div>
         <div class="iv-row"><svg class="ic"><use href="#i-pin"/></svg><div><small>ĐỊA ĐIỂM</small><b>Nhà hát Hòa Bình</b><span>240 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM</span><em class="iv-note" id="ivNote"></em></div></div>
-        <div class="iv-row" id="ivPhoneRow"><svg class="ic"><use href="#i-phone"/></svg><div><small>LIÊN HỆ</small><b><a id="ivPhone"></a></b></div></div>
+        <div class="iv-row" id="ivPhoneRow"><svg class="ic"><use href="#i-phone"/></svg><div><small>LIÊN HỆ</small><b><a class="cfg-phone"></a></b></div></div>
         <div class="iv-row"><svg class="ic"><use href="#i-grad"/></svg><div><small>LỄ TỐT NGHIỆP</small><b>Phan Ngọc Cao Cường</b><span>Tiếng Anh Thương Mại · CĐ Kinh tế Đối ngoại</span></div></div>
       </div>
       <div class="iv-ft"><span>KHÁCH MỜI</span><b id="ivName"></b></div>
     </div>
     <div class="info-btns"><button id="btnSave"><svg class="ic"><use href="#i-down"/></svg>Lưu ảnh thiệp mời</button><a id="lnkMap" target="_blank" rel="noopener"><svg class="ic"><use href="#i-pin"/></svg>Xem bản đồ</a></div>
-    <div class="info-btns" style="grid-template-columns:1fr;margin-top:10px"><a id="lnkCal" target="_blank" rel="noopener"><svg class="ic"><use href="#i-cal"/></svg>Lưu vào lịch</a></div>
+    <div class="info-btns" style="margin-top:10px"><a id="lnkCal" target="_blank" rel="noopener"><svg class="ic"><use href="#i-cal"/></svg>Lưu vào lịch</a><button id="btnGuide"><svg class="ic"><use href="#i-pin"/></svg>Cẩm nang dự lễ</button></div>
     <button class="btn mt" id="btnWish">Gửi lời chúc cho Cường</button>
     <div class="scoreline" id="scoreline"></div>
     <div class="tabs"><button class="on" data-t="rv">Lời chúc</button><button data-t="lb">Bảng xếp hạng</button></div>
     <div id="wallRv"></div>
     <div id="wallLb" hidden></div>
     <div class="info-btns mt2"><button id="wAgain"><svg class="ic"><use href="#i-repeat"/></svg>Bay lại từ đầu</button><button id="wFly"><svg class="ic"><use href="#i-plane"/></svg>Chơi lại chặng 2</button></div>
+
+    <!-- CẨM NANG KHÁCH MỜI -->
+    <div class="guide" id="guide">
+      <div class="gd-hd">
+        <div class="kick">Cẩm nang khách mời · Thanh Xuân 2026</div>
+        <h2>Lưu ý dự lễ tốt nghiệp của Cường</h2>
+        <p>Cảm ơn mọi người đã dành thời gian đến chung vui cùng mình! Lưu lại vài bí kíp nhỏ bên dưới để di chuyển và hẹn gặp nhau thật thuận tiện nhé 🌻🫶</p>
+        <div class="gd-chips"><span>🗓️ 15:00 – 17:30 · Thứ Ba, 08/12/2026</span><span>📍 Nhà hát Hòa Bình (240 Đường 3/2, Q.10)</span></div>
+      </div>
+      <div class="gd-sec">
+        <h3><span>🛵</span>1. Địa điểm gửi xe lân cận</h3>
+        <p class="gd-sub">Nên đi sớm để tránh hết chỗ</p>
+        <div class="gd-park"><b>🏛️ Nhà hát Hòa Bình</b><span>240 Đường Ba Tháng Hai, Quận 10</span><em>⚠️ Ngay điểm tổ chức nhưng rất nhanh hết chỗ nếu đi trễ</em></div>
+        <div class="gd-park best"><b>🛕 Việt Nam Quốc Tự <i>Khuyên dùng</i></b><span>242 Đường Ba Tháng Hai, Quận 10 (kế bên)</span><em>🚗 Có tầng hầm rộng rãi, gửi được cả xe máy lẫn ô tô</em></div>
+        <div class="gd-park"><b>🏫 Phân viện Học viện Hành chính</b><span>Số 10 (số cũ) Đường 3/2, Quận 10</span><em>🏨 Nằm ngay cạnh bên khách sạn Kỳ Hòa, đi bộ qua rất gần</em></div>
+        <div class="gd-park"><b>🅿️ Bãi giữ xe số 700</b><span>700 Đường Lê Hồng Phong, Quận 10</span><em>✅ Bãi dự phòng rộng rãi gần khu vực ngã tư 3/2 – Lê Hồng Phong</em></div>
+      </div>
+      <div class="gd-sec">
+        <h3><span>⏰</span>2. Thời gian hẹn gặp &amp; điểm tập kết</h3>
+        <div class="gd-pt"><b>🕒 Khung giờ hẹn đẹp nhất</b><p>Vì lễ diễn ra buổi chiều (15:00) và sinh viên trao bằng xong sẽ ra ngoài theo đợt, mọi người tranh thủ tới trước giờ lễ (tầm 14:30 – 14:45) là lý tưởng nhất để tụi mình chụp hình trước nhé.</p></div>
+        <div class="gd-pt"><b>📍 Điểm hẹn cố định</b><p>Khi tới nơi, mọi người cứ di chuyển thẳng tới khu vực bên hông Việt Nam Quốc Tự / phía sau Nhà hát đứng cho mát rồi nhắn Cường ra đón. Đừng đi lòng vòng tìm nhau vì sảnh chính cực kỳ đông!</p></div>
+        <div class="gd-pt"><b>🎓 Khách có vé vào hội trường</b><p>Vé người thân ngồi theo hàng xếp tự do; nếu có bạn bè cùng khoa/cùng khung giờ thì có thể đi chung vào xếp hàng cho vui.</p></div>
+      </div>
+      <div class="gd-sec">
+        <h3><span>📶</span>3. Sóng điện thoại &amp; tư trang</h3>
+        <div class="gd-pt"><b>📡 Mất sóng / yếu 4G</b><p>Khu vực bên trong và xung quanh Nhà hát Hòa Bình vào ngày lễ thường bị chặn/yếu sóng điện thoại và 4G. Nếu gọi điện thoại thường chưa thấy Cường bắt máy ngay, mọi người cứ nhắn tin qua Messenger hoặc Zalo nhé!</p></div>
+        <div class="gd-pt"><b>🎒 Giữ kỹ đồ đạc cá nhân</b><p>Trời đông người chen chúc, mọi người nhớ chú ý bảo quản kỹ điện thoại, ví tiền, túi xách và tư trang cá nhân cẩn thận nha.</p></div>
+      </div>
+      <div class="gd-sec">
+        <h3><span>📸</span>4. Góc chụp ảnh đẹp &amp; thoáng mát</h3>
+        <div class="gd-pt"><b>✨ Tránh cảnh xếp hàng chen lấn</b><p>Khu vực sảnh chính và background của trường chắc chắn sẽ cực kỳ đông người đứng chờ chụp.</p></div>
+        <div class="gd-pt"><b>🌿 Tọa độ chụp hình gợi ý</b><p>Tụi mình có thể di chuyển ra phía sau Nhà hát Hòa Bình, sang khuôn viên chùa Việt Nam Quốc Tự kế bên hoặc ghé các quán cà phê lân cận để chụp ảnh thoải mái và lung linh hơn nhé!</p></div>
+      </div>
+      <div class="gd-ft">
+        <small>Liên hệ nhanh khi tới nơi</small>
+        <a class="cfg-phone"></a><span>(Cường)</span>
+        <p>Hẹn gặp mọi người vào chiều Thứ Ba, ngày 08/12/2026 tại Nhà hát Hòa Bình để chung vui cùng Cường nha! 🌻🫶🎓</p>
+      </div>
+    </div>
   </div></section>
 
   <div class="pause-ov" id="pauseOv"><div class="sheet">
@@ -637,6 +708,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="toast" id="toast"></div>
   <audio id="bgm" src="media/bgm.mp3" loop preload="auto"></audio>
   <audio id="gameMusic" src="media/game.mp3" loop preload="auto"></audio>
+  <audio id="memoMusic" src="media/montage.m4a" loop preload="none"></audio>
   <div class="loading" id="loading"><div class="center"><span class="brand" style="justify-content:center"><span class="logo" style="width:58px;height:58px"><svg class="ic" style="width:28px;height:28px"><use href="#i-plane"/></svg></span></span><p>THANH XUÂN 2026 · ĐANG CHUẨN BỊ</p></div></div>
 </div>
 <script>
@@ -652,6 +724,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261130e"></script>
+<script type="module" src="js/app.js?v=20261130f"></script>
 </body>
 </html>
