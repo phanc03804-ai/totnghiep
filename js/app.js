@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201f'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201f';
+import * as W from './world.js?v=20261201g'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201g';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -59,7 +59,7 @@ const CFG = {
   },
   // Chặng 4: ảnh lễ phục cử nhân (chưa có thì dùng ảnh Cường tách nền)
   gradPhoto: 'img/grad.jpg',
-  invitePhotos: { school: 'img/iv-school.jpg', cuong: 'img/iv-cuong.webp' },   // 2 ảnh lấy từ thiệp gốc của Cường
+  invitePhotos: { school: 'img/iv-school.jpg', cuong: 'img/iv-cuong.webp' },   // 2 ảnh gốc Cường gửi
   // Thư cảm ơn: nhạc tách từ video montage của Cường + trình chiếu mờ toàn bộ ảnh (ảnh ngang 3 tấm một khung, ảnh dọc 1 tấm)
   montage: { groups: ['doan', 'ban-dau', 'thanh-tich', 'cong-viec', 'gia-dinh', 'chang3', 'thay-co', 'ban-be'], every: 3.2 },
   // thư cảm ơn cuối: mỗi nhóm một lá (lá "friend" dùng chung cho bạn bè, crush và "khác")
@@ -901,7 +901,7 @@ function wrapText(g, text, maxW) {
   for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
   if (line) out.push(line); return out;
 }
-// thiệp mời dạng poster: giữ 2 ảnh của thiệp gốc (ảnh trường + ảnh Cường cắt viền), nền xanh đêm ánh vàng, thông tin trên thẻ lên máy bay
+// thiệp mời dạng poster: 2 ảnh gốc của Cường (ảnh trường + ảnh lễ phục tách nền), nền xanh đêm ánh vàng, thông tin trên thẻ lên máy bay
 const IV = { W: 1080, H: 2240, navy: '#0E1B3D', navy2: '#1B2D5E', gold: '#E2C285', gold2: '#B8924A', cream: '#F7F0E4', ink: '#2B2A3A', red: '#B8432F' };
 const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 function ivArc(g, text, r) {   // chữ chạy vòng quanh con dấu
@@ -923,15 +923,20 @@ async function inviteImage() {
   g.fillStyle = IV.gold; g.font = `700 25px ${sans}`; g.letterSpacing = '9px'; g.fillText('THIỆP MỜI  ·  CLASS OF 2026', W2 / 2, 128); g.letterSpacing = '0px';
   g.fillStyle = '#fff'; g.font = `700 92px ${serif}`; g.fillText('Lễ Tốt Nghiệp', W2 / 2, 232);
   g.fillStyle = IV.gold; g.font = `700 50px ${script}`; g.fillText('chuyến bay thanh xuân đã hạ cánh', W2 / 2, 300);
-  // ảnh trường trong khung bo góc viền vàng, ảnh Cường đứng trước (giữ đúng vị trí như thiệp gốc), phần dưới tan vào nền
-  const pw = 940, ph = school ? pw * school.height / school.width : 575, px = (W2 - pw) / 2, py = 350, s = pw / 1137;
+  // ảnh trường trong khung bo góc viền vàng
+  const pw = 940, ph = school ? pw * school.height / school.width : 575, px = (W2 - pw) / 2, py = 350;
   g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.shadowOffsetY = 18; g.fillStyle = IV.navy2; g.beginPath(); g.roundRect(px, py, pw, ph, 26); g.fill(); g.restore();
   g.save(); g.beginPath(); g.roundRect(px, py, pw, ph, 26); g.clip(); if (school) g.drawImage(school, px, py, pw, ph);
   const sh = g.createLinearGradient(0, py + ph * .55, 0, py + ph); sh.addColorStop(0, 'rgba(14,27,61,0)'); sh.addColorStop(1, 'rgba(14,27,61,.55)'); g.fillStyle = sh; g.fillRect(px, py, pw, ph); g.restore();
   g.strokeStyle = IV.gold; g.lineWidth = 3; g.beginPath(); g.roundRect(px - 12, py - 12, pw + 24, ph + 24, 34); g.stroke();
-  if (me) g.drawImage(me, px + 188 * s, py + 174 * s, me.width * s, me.height * s);
-  // con dấu tròn góc trên phải
-  g.save(); g.translate(px + pw - 70, py + 62); g.rotate(-.2); g.fillStyle = IV.red; g.beginPath(); g.arc(0, 0, 78, 0, 7); g.fill();
+  if (me) {   // ảnh Cường (đã tách nền, viền trắng sticker) đứng trước ảnh trường, chân ảnh tan dần vào nền
+    const mh = 900, mw = me.width * mh / me.height, o = document.createElement('canvas'); o.width = mw; o.height = mh;
+    const og = o.getContext('2d'); og.drawImage(me, 0, 0, mw, mh); og.globalCompositeOperation = 'destination-in';
+    const fd = og.createLinearGradient(0, mh * .62, 0, mh); fd.addColorStop(0, '#000'); fd.addColorStop(1, 'rgba(0,0,0,0)'); og.fillStyle = fd; og.fillRect(0, 0, mw, mh);
+    g.drawImage(o, Math.min(W2 - mw - 40, px + pw * .7 - mw / 2), py + 28);   // lệch phải để không che bảng tên trường
+  }
+  // con dấu tròn góc trên trái
+  g.save(); g.translate(px + 78, py + 70); g.rotate(-.2); g.fillStyle = IV.red; g.beginPath(); g.arc(0, 0, 78, 0, 7); g.fill();
   g.strokeStyle = 'rgba(255,240,220,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 66, 0, 7); g.stroke();
   g.fillStyle = '#FFF3E0'; g.font = `700 34px ${serif}`; g.fillText('2026', 0, 12);
   g.font = `700 15px ${sans}`; ivArc(g, ' THANH XUÂN · GRADUATION · ', 46); g.restore();
