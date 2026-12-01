@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201i'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201i';
+import * as W from './world.js?v=20261201j'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201j';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -160,6 +160,7 @@ const SFX = {
   type() { const c = audio(); if (!c) return; tone(2200 + Math.random() * 400, c.currentTime, .015, 'square', .015); },
   pop() { const c = audio(); if (!c) return; const t = c.currentTime; noise(t, .5, .35, 'lowpass', 700); tone(200, t, .15, 'sine', .2); },
   step() { const c = audio(); if (!c) return; noise(c.currentTime, .06, .08, 'lowpass', 500); },
+  whoosh() { const c = audio(); if (!c) return; const t = c.currentTime; noise(t, .5, .22, 'bandpass', 900); noise(t + .12, .4, .16, 'bandpass', 2200); },
 };
 const ENGINE = { nodes: null, level: 0 };
 function engineStart(level = .5) {
@@ -332,6 +333,7 @@ async function go(id, arg) {
   dlgHide();
   (LEAVE[S.stage] || (() => {}))();
   S.stage = id;
+  if (id !== 'board') $('#gateCur').classList.remove('on');
   const app = $('#app'); app.classList.remove('paper', 'film', 'blur');
   if (id === 'end' || id === 'review') app.classList.add('paper');
   if (id === 'video' || id === 'letter') app.classList.add('film');
@@ -503,13 +505,22 @@ async function finishQuiz() {
     setTimeout(() => { $('#ppRes').classList.add('on'); $('#ppNext').hidden = false; }, 500);
   }, 700);
 }
-$('#ppNext').onclick = () => go('board');
+$('#ppNext').onclick = async () => {
+  $('#ppNext').hidden = true; $('#ppBook').classList.add('away'); SFX.whoosh();
+  await wait(450);
+  $('#gcSub').textContent = T('Mời {khach} ra cửa lên máy bay nhé!'); $('#gateCur').classList.add('on'); SFX.ding();
+  await wait(1700);
+  if (S.stage !== 'quiz') return;
+  $('#ppOv').classList.remove('on'); $('#ppBook').classList.remove('away');
+  go('board');
+};
 
 /* ================= CẢNH 3: LÊN MÁY BAY ================= */
 ENTER.board = async () => {
   let arrive; const arrived = new Promise(r => arrive = r);
   const stepT = setInterval(SFX.step, 530);
   await W.show('boarding', { onArrive: () => arrive() });
+  setTimeout(() => $('#gateCur').classList.remove('on'), 250);   // cảnh mới dựng xong mới mở màn
   await arrived; clearInterval(stepT);
   if (S.stage !== 'board') return;
   SFX.ding();

@@ -250,6 +250,19 @@ p{margin:.45em 0;line-height:1.55}
 .flash{position:absolute;inset:0;background:#E8F0FF;z-index:14;opacity:0;pointer-events:none}
 .flash.go{animation:flashA .45s}
 @keyframes flashA{0%{opacity:0}10%{opacity:.75}30%{opacity:.1}45%{opacity:.5}100%{opacity:0}}
+/* màn chuyển cảnh hải quan → lên máy bay */
+.pp-book.away{transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s;transform:translateY(-50px) scale(.85) rotate(-6deg);opacity:0}
+.gate-cur{position:absolute;inset:0;z-index:38;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#13254F,#050B1A 72%);opacity:0;pointer-events:none;transition:opacity .55s}
+.gate-cur.on{opacity:1;pointer-events:auto}
+.gate-cur .gc{text-align:center;color:#fff;padding:0 28px;opacity:0;transform:translateY(12px);transition:opacity .5s .25s,transform .5s .25s}
+.gate-cur.on .gc{opacity:1;transform:none}
+.gate-cur .gc-route{position:relative;width:220px;height:34px;margin:0 auto 22px;border-bottom:2px dashed rgba(233,207,150,.45)}
+.gate-cur .gc-route .ic{position:absolute;left:0;bottom:-13px;width:26px;height:26px;color:var(--gold-l)}
+.gate-cur.on .gc-route .ic{animation:gcFly 1.9s cubic-bezier(.45,0,.3,1) .2s forwards}
+@keyframes gcFly{to{left:calc(100% - 26px);bottom:6px}}
+.gate-cur small{display:block;letter-spacing:.24em;font-size:11px;font-weight:700;color:var(--gold-l)}
+.gate-cur h2{font-size:26px;margin:10px 0 8px}
+.gate-cur p{font-size:14px;color:rgba(255,255,255,.7);margin:0}
 .whiteout{position:absolute;inset:0;background:#FFF6E4;z-index:40;opacity:0;pointer-events:none;transition:opacity .8s}
 .whiteout.on{opacity:1}
 
@@ -713,6 +726,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="save-ov" id="saveOv"><div class="center"><img id="saveImg" alt="Thiệp mời"><p>Nhấn giữ ảnh để lưu vào máy</p><div class="info-btns"><a id="saveDl" download="thiep-moi-tot-nghiep-cuong.jpg"><svg class="ic"><use href="#i-down"/></svg>Tải xuống</a><button id="saveClose">Đóng</button></div></div></div>
   <div class="dlg" id="dlg"><div class="pf" id="dlgPf"></div><div style="flex:1;min-width:0"><div class="who" id="dlgWho"></div><div class="tx" id="dlgTx"></div><div class="ch" id="dlgCh"></div></div><span class="nx">Chạm để tiếp ▸</span></div>
   <div class="scanok" id="scanok"><svg class="ic"><use href="#i-check"/></svg>Đã quét vé</div>
+  <div class="gate-cur" id="gateCur"><div class="gc"><div class="gc-route"><svg class="ic"><use href="#i-plane"/></svg></div><small>CỬA 26 · THANH XUÂN 2026</small><h2>Mời lên máy bay</h2><p id="gcSub"></p></div></div>
   <div class="whiteout" id="whiteout"></div>
   <div class="confetti" id="confetti"></div>
   <div class="toast" id="toast"></div>
@@ -734,6 +748,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261201i"></script>
+<script type="module" src="js/app.js?v=20261201j"></script>
 </body>
 </html>
