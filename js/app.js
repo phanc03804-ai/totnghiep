@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261202d'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261202d';
+import * as W from './world.js?v=20261202e'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202e';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -33,9 +33,10 @@ const CFG = {
   // Chặng 2: lần lượt từng vật phẩm bay tới; ăn được thì game dừng, hiện poster posterTime giây.
   // photos: nhóm ảnh trong js/photos.js – poster tự chạy hết ảnh của nhóm (ảnh ngang 2 tấm một khung, ảnh dọc 1 tấm)
   // icon: ảnh vật phẩm bay tới (PNG nền trong), chưa có file thì dùng emoji
+  // slideTime (tuỳ chọn): số giây mỗi khung ảnh riêng cho vật phẩm đó, mặc định dùng slideTime chung
   items: [
-    { emoji: '⭐', icon: 'img/items/doan.png', name: 'Logo Đoàn', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đại gia đình Đoàn khoa Ngoại Ngữ', text: 'Bước vào Đoàn khoa Ngoại Ngữ, nơi Cường tìm thấy một đại gia đình thứ hai – cùng chạy chương trình, cùng trưởng thành và lưu giữ những năm tháng rực rỡ nhất.', photos: 'doan' },
-    { emoji: '📚', name: 'Cuốn giáo trình', kind: 'ĐỒNG HÀNH', title: 'Những người bạn đầu tiên', text: 'Từ những ngày đầu bỡ ngỡ đến khi trở thành "cạ cứng", luôn kề vai sát cánh, hỗ trợ nhau từ bài vở trên lớp đến từng đồ án khó nhằn.', photos: 'ban-dau' },
+    { emoji: '⭐', icon: 'img/items/doan.png', name: 'Logo Đoàn', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đại gia đình Đoàn khoa Ngoại Ngữ', text: 'Bước vào Đoàn khoa Ngoại Ngữ, nơi Cường tìm thấy một đại gia đình thứ hai – cùng chạy chương trình, cùng trưởng thành và lưu giữ những năm tháng rực rỡ nhất.', photos: 'doan', slideTime: 1.5 },
+    { emoji: '📚', name: 'Cuốn giáo trình', kind: 'ĐỒNG HÀNH', title: 'Những người bạn đầu tiên', text: 'Từ những ngày đầu bỡ ngỡ đến khi trở thành "cạ cứng", luôn kề vai sát cánh, hỗ trợ nhau từ bài vở trên lớp đến từng dự án khó nhằn.', photos: 'ban-dau' },
     { emoji: '🏆', name: 'Chiếc cúp', kind: 'DẤU ẤN ĐẦU TIÊN', title: 'Quả ngọt nỗ lực', text: 'Những thành tích đầu tiên đạt được tại trường – minh chứng cho những đêm thức trắng cố gắng và là động lực để Cường tin vào chính mình hơn.', photos: 'thanh-tich' },
     { emoji: '💼', name: 'Cặp tài liệu', kind: 'ĐAM MÊ', title: 'Công việc yêu thích dưới mái trường', text: 'Được làm công việc mình thực sự yêu thích ngay tại trường – nơi mỗi ngày đi học, đi làm đều tràn đầy năng lượng và niềm vui.', photos: 'cong-viec' },
   ],
@@ -671,11 +672,12 @@ const slideDur = (n, min, every = CFG.slideTime) => Math.max(min, n * every + 1)
 let posterStop = () => {};
 function showPoster(k, last) {
   const it = CFG.items[k], slides = photoSlides(it.photos || [], 2);
-  posterStop(); posterStop = slideshow($('#pImg'), slides, CFG.slideTime, false);
+  const every = it.slideTime || CFG.slideTime;
+  posterStop(); posterStop = slideshow($('#pImg'), slides, every, false);
   if (!slides.length) $('#pImg').innerHTML = `<div class="empty"><span>${it.emoji}</span>Ảnh sẽ được thêm sau</div>`;
   $('#pKind').textContent = it.kind; $('#pTitle').textContent = it.title; $('#pText').textContent = T(it.text);
   const bar = $('#pBar'), ov = $('#poster');
-  const dur = slideDur(slides.length, CFG.posterTime);
+  const dur = slideDur(slides.length, CFG.posterTime, every);
   bar.style.animationDuration = dur + 's'; $('#pSkip').style.animationDelay = dur / 2 + 's';   // chặng 2: nút bỏ qua hiện sau nửa thời gian
   ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
   posterLast = last; musicLevel(.2); engineStart(.12);
