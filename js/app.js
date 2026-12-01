@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201b'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201b';
+import * as W from './world.js?v=20261201c'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201c';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -47,7 +47,8 @@ const CFG = {
   storm: {
     words: ['Deadline', 'Thi lại', 'Áp lực điểm số', 'Mất phương hướng', 'Những đêm thức trắng', 'Khoá luận', 'Đi làm thêm', 'Lo lắng tương lai'],
     lead: 'Không có bầu trời nào chỉ toàn nắng đẹp. Đã có những lúc {cuong} chênh vênh, tưởng chừng muốn bỏ cuộc giữa vùng nhiễu động này…',
-    posterTime: 10,
+    posterTime: 7,
+    slideTime: 1.5,   // chặng 3 chạy ảnh nhanh hơn chặng 2
     // photos: nhóm ảnh trong js/photos.js
     frames: [
       { label: 'Gia đình', photos: 'gia-dinh', text: 'Những cuộc gọi đường dài hỏi han "dạo này ăn uống sao rồi, có mệt lắm không", những chuyến xe gửi vội chút quà quê lên thành phố, và cả nỗi lo của ba mẹ nơi quê nhà chưa bao giờ nói hết thành lời. Dù ở cách xa, gia đình vẫn luôn là điểm tựa bình yên nhất để {cuong} vững vàng bước tiếp.' },
@@ -594,11 +595,12 @@ $('#fStart').onclick = () => {
 /* ================= TRÌNH CHIẾU ẢNH (poster + montage) ================= */
 // ảnh của các nhóm thành từng khung: ảnh dọc đứng một mình, ảnh ngang xếp chồng perLand tấm một khung.
 // Trong mỗi nhóm ảnh tập thể chiếu trước, ảnh cá nhân (cờ c) chiếu sau; montage bỏ ảnh trùng (cờ d)
+const PHOTO_V = '?v=3';   // đổi khi xử lý lại ảnh
 function photoSlides(groups, perLand, montage = false) {
   const out = [];
   for (const g of [].concat(groups)) {
     const all = (PHOTOS[g] || []).filter(([, , fl = '']) => !(montage && fl.includes('d')))
-      .map(([f, o, fl = '']) => ({ src: `media/photos/${g}/${f}`, o, solo: fl.includes('c') }));
+      .map(([f, o, fl = '']) => ({ src: `media/photos/${g}/${f}${PHOTO_V}`, o, solo: fl.includes('c') }));
     for (const list of [all.filter(p => !p.solo), all.filter(p => p.solo)]) {
       const land = list.filter(p => p.o === 'l');
       let buf = [];
@@ -627,7 +629,7 @@ function slideshow(box, slides, every, loop = true) {
   }, every * 1000);
   return () => clearInterval(t);
 }
-const slideDur = (n, min) => Math.max(min, n * CFG.slideTime + 1);
+const slideDur = (n, min, every = CFG.slideTime) => Math.max(min, n * every + 1);
 
 // game dừng, bật poster kỷ niệm chạy hết ảnh của vật phẩm
 let posterStop = () => {};
@@ -736,31 +738,31 @@ ENTER.light = async (arg) => {
 };
 function showFrame() {
   const f = CFG.storm.frames[LT.i], card = $('#ltCard'), slides = photoSlides(f.photos || [], 2);
-  LT.stop(); LT.stop = slideshow($('#ltImg'), slides, CFG.slideTime, false);
+  LT.stop(); LT.stop = slideshow($('#ltImg'), slides, CFG.storm.slideTime, false);
   if (!slides.length) $('#ltImg').innerHTML = `<div class="empty">${icon('heart')}Ảnh ${esc(f.label)}<br>sẽ được thêm sau</div>`;
   $('#ltKick').textContent = `${LT.i + 1}/${CFG.storm.frames.length}`; $('#ltLabel').textContent = f.label;
   // đủ thời gian chạy hết ảnh và gõ xong lời kể
-  $('#ltBar').style.animationDuration = Math.max(slideDur(slides.length, CFG.storm.posterTime), T(f.text).length * .038 + 3.5) + 's';
+  $('#ltBar').style.animationDuration = Math.max(slideDur(slides.length, CFG.storm.posterTime, CFG.storm.slideTime), T(f.text).length * .028 + 3) + 's';
   card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); SFX.ding();
   // lời kể chạy từng chữ bên cạnh poster
   const full = T(f.text), el = $('#ltText'); let i = 0; el.textContent = ''; clearTimeout(LT.typeT);
-  const tick = () => { if (S.stage !== 'light') return; if (PAUSE.on) { LT.typeT = setTimeout(tick, 300); return; } el.textContent = full.slice(0, ++i); if (i < full.length) LT.typeT = setTimeout(tick, 38); };
-  LT.typeT = setTimeout(tick, 600);
+  const tick = () => { if (S.stage !== 'light') return; if (PAUSE.on) { LT.typeT = setTimeout(tick, 300); return; } el.textContent = full.slice(0, ++i); if (i < full.length) LT.typeT = setTimeout(tick, 28); };
+  LT.typeT = setTimeout(tick, 300);
 }
 function nextFrame() {
   if (S.stage !== 'light' || !$('#ltCard').classList.contains('on')) return;
   $('#ltCard').classList.remove('on'); clearTimeout(LT.typeT); setTimeout(LT.stop, 700);
   LT.i++;
-  if (LT.i < CFG.storm.frames.length) setTimeout(() => S.stage === 'light' && showFrame(), 600);
+  if (LT.i < CFG.storm.frames.length) setTimeout(() => S.stage === 'light' && showFrame(), 350);
   else setTimeout(() => {
     if (S.stage !== 'light') return;
     // câu kết kèm poster ghép toàn bộ ảnh chặng 3 kiểu Pinterest: ảnh giữ nguyên khung, dài quá thì tự cuộn chậm
-    const pins = CFG.storm.frames.flatMap(f => (PHOTOS[f.photos] || []).map(([n]) => `media/photos-sm/${f.photos}/${n}`));
+    const pins = CFG.storm.frames.flatMap(f => (PHOTOS[f.photos] || []).map(([n]) => `media/photos-sm/${f.photos}/${n}${PHOTO_V}`));
     const box = $('#ltPin');
     box.innerHTML = `<div class="pin-in">${pins.map(src => `<img src="${src}" alt="">`).join('')}</div>`;
     Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => {
       const inn = box.firstElementChild, d = inn.scrollHeight - box.clientHeight + 12;
-      if (d > 0) { inn.style.setProperty('--d', -d + 'px'); inn.style.animationDuration = Math.max(14, d / 22) + 's'; inn.classList.add('go'); }
+      if (d > 0) { inn.style.setProperty('--d', -d + 'px'); inn.style.animationDuration = Math.max(9, d / 36) + 's'; inn.classList.add('go'); }
     });
     $('#ltEndTx').textContent = T(CFG.storm.end); $('#ltEnd').classList.add('on'); SFX.star();
   }, 600);
