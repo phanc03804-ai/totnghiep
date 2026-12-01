@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0A1A3F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#0A1A3F; --ink:#151A2C; --gold:#C9A35B; --gold-l:#E9CF96; --cream:#FBF6EE; --line:#EADFCB;
@@ -365,6 +365,12 @@ p{margin:.45em 0;line-height:1.55}
 
 /* ---------- thiệp mời ---------- */
 .paperpg .kick{color:var(--gold)}
+.iv-poster{aspect-ratio:1080/2080;background:#F7F0E6;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(10,26,63,.18);margin-top:6px}
+.iv-poster img{display:block;width:100%;height:100%}
+.iv-poster img:not([src]){visibility:hidden}
+.iv-call{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 4px;font-size:14px;color:var(--muted)}
+.iv-call a{color:var(--navy);font-weight:700}
+.iv-call .ic{color:var(--gold)}
 .invite{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(10,26,63,.14);border:1px solid var(--line);margin-top:6px}
 .iv-hd{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:14px 18px}
 .iv-hd b{display:block;letter-spacing:.18em;font-size:15px;color:var(--gold-l)}
@@ -644,17 +650,9 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
 
   <!-- THIỆP MỜI CHÍNH THỨC -->
   <section class="stage paperpg" id="s-end"><div class="scroll">
-    <div class="invite">
-      <div class="iv-hd"><div><b>THANH XUÂN 2026</b><small>THIỆP MỜI CHÍNH THỨC</small></div><svg class="ic"><use href="#i-grad"/></svg></div>
-      <div class="iv-bd">
-        <p class="iv-msg" id="ivMsg"></p>
-        <div class="iv-row"><svg class="ic"><use href="#i-clock"/></svg><div><small>THỜI GIAN</small><b>15:00 – 17:30 · Thứ Ba, 08/12/2026</b></div></div>
-        <div class="iv-row"><svg class="ic"><use href="#i-pin"/></svg><div><small>ĐỊA ĐIỂM</small><b>Nhà hát Hòa Bình</b><span>240 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM</span><em class="iv-note" id="ivNote"></em></div></div>
-        <div class="iv-row" id="ivPhoneRow"><svg class="ic"><use href="#i-phone"/></svg><div><small>LIÊN HỆ</small><b><a class="cfg-phone"></a></b></div></div>
-        <div class="iv-row"><svg class="ic"><use href="#i-grad"/></svg><div><small>LỄ TỐT NGHIỆP</small><b>Phan Ngọc Cao Cường</b><span>Tiếng Anh Thương Mại · CĐ Kinh tế Đối ngoại</span></div></div>
-      </div>
-      <div class="iv-ft"><span>KHÁCH MỜI</span><b id="ivName"></b></div>
-    </div>
+    <div class="iv-poster"><img id="ivPoster" alt="Thiệp mời lễ tốt nghiệp của Phan Ngọc Cao Cường – 15:00–17:30 Thứ Ba 08/12/2026 tại Nhà hát Hòa Bình"></div>
+    <em class="iv-note" id="ivNote"></em>
+    <p class="iv-call" id="ivPhoneRow"><svg class="ic"><use href="#i-phone"/></svg>Liên hệ Cường: <a class="cfg-phone"></a></p>
     <div class="info-btns"><button id="btnSave"><svg class="ic"><use href="#i-down"/></svg>Lưu ảnh thiệp mời</button><a id="lnkMap" target="_blank" rel="noopener"><svg class="ic"><use href="#i-pin"/></svg>Xem bản đồ</a></div>
     <div class="info-btns" style="margin-top:10px"><a id="lnkCal" target="_blank" rel="noopener"><svg class="ic"><use href="#i-cal"/></svg>Lưu vào lịch</a><button id="btnGuide"><svg class="ic"><use href="#i-pin"/></svg>Cẩm nang dự lễ</button></div>
     <button class="btn mt" id="btnWish">Gửi lời chúc cho Cường</button>
@@ -712,7 +710,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
       </div>
     </div>
   </div></div>
-  <div class="save-ov" id="saveOv"><div class="center"><img id="saveImg" alt="Thiệp mời"><p>Nhấn giữ ảnh để lưu vào máy</p><div class="info-btns"><a id="saveDl" download="thiep-moi-tot-nghiep-cuong.png"><svg class="ic"><use href="#i-down"/></svg>Tải xuống</a><button id="saveClose">Đóng</button></div></div></div>
+  <div class="save-ov" id="saveOv"><div class="center"><img id="saveImg" alt="Thiệp mời"><p>Nhấn giữ ảnh để lưu vào máy</p><div class="info-btns"><a id="saveDl" download="thiep-moi-tot-nghiep-cuong.jpg"><svg class="ic"><use href="#i-down"/></svg>Tải xuống</a><button id="saveClose">Đóng</button></div></div></div>
   <div class="dlg" id="dlg"><div class="pf" id="dlgPf"></div><div style="flex:1;min-width:0"><div class="who" id="dlgWho"></div><div class="tx" id="dlgTx"></div><div class="ch" id="dlgCh"></div></div><span class="nx">Chạm để tiếp ▸</span></div>
   <div class="scanok" id="scanok"><svg class="ic"><use href="#i-check"/></svg>Đã quét vé</div>
   <div class="whiteout" id="whiteout"></div>
@@ -736,6 +734,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261201d"></script>
+<script type="module" src="js/app.js?v=20261201e"></script>
 </body>
 </html>

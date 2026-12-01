@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201d'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201d';
+import * as W from './world.js?v=20261201e'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201e';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -59,6 +59,7 @@ const CFG = {
   },
   // Chặng 4: ảnh lễ phục cử nhân (chưa có thì dùng ảnh Cường tách nền)
   gradPhoto: 'img/grad.jpg',
+  invitePhoto: 'img/invite.jpg',   // ảnh in trên thiệp mời
   // Thư cảm ơn: nhạc tách từ video montage của Cường + trình chiếu mờ toàn bộ ảnh (ảnh ngang 3 tấm một khung, ảnh dọc 1 tấm)
   montage: { groups: ['doan', 'ban-dau', 'thanh-tich', 'cong-viec', 'gia-dinh', 'chang3', 'thay-co', 'ban-be'], every: 3.2 },
   // thư cảm ơn cuối: mỗi nhóm một lá (lá "friend" dùng chung cho bạn bè, crush và "khác")
@@ -866,8 +867,8 @@ ENTER.end = async () => {
     apiPost({ a: 'score', views: total });
   }
   $('#btnWish').style.display = store.get('reviewed', false) ? 'none' : '';
-  $('#ivMsg').textContent = T(CFG.invite);
-  $('#ivName').textContent = G.name || '—';
+  $('#ivPoster').removeAttribute('src');
+  (async () => { try { await document.fonts.ready; } catch {} const url = await inviteImage(); $('#ivPoster').src = url; $('#saveImg').src = url; $('#saveDl').href = url; })();
   $('#ivNote').textContent = T(CFG.venueNote); $('#ivNote').hidden = !CFG.venueNote;
   $('#ivPhoneRow').style.display = CFG.phone ? '' : 'none';
   $$('.cfg-phone').forEach(a => { a.textContent = CFG.phone; a.href = 'tel:' + CFG.phone.replace(/\s/g, ''); });
@@ -900,34 +901,101 @@ function wrapText(g, text, maxW) {
   for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
   if (line) out.push(line); return out;
 }
+// thiệp mời dạng poster: nền giấy kem, ảnh lễ phục trong khung vòm, hoa giấy + máy bay giấy, cuống vé ghi tên khách
+const IV = { W: 1080, H: 2080, navy: '#1B2A5C', pink: '#C8326B', coral: '#E8704A', gold: '#B8924A', cream: '#F7F0E6', ink: '#3A3346' };
+const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+function ivPetals(g, x, y, s, rot) {   // một chùm hoa giấy: 3 cánh tròn quanh nhụy
+  g.save(); g.translate(x, y); g.rotate(rot);
+  for (let k = 0; k < 3; k++) {
+    g.rotate(Math.PI * 2 / 3); g.fillStyle = k % 2 ? IV.pink : IV.coral; g.globalAlpha = .9;
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * .9, -s * .35, s * .9, s * .55, 0, s * .32); g.bezierCurveTo(-s * .2, s * .2, -s * .1, s * .05, 0, 0); g.fill();
+  }
+  g.globalAlpha = 1; g.fillStyle = '#F4D27A'; g.beginPath(); g.arc(0, 0, s * .09, 0, 7); g.fill(); g.restore();
+}
+function ivArc(g, text, cx, cy, r, start) {   // chữ chạy vòng quanh con dấu
+  g.save(); g.translate(cx, cy); g.rotate(start);
+  const step = Math.PI * 2 / text.length;
+  for (const ch of text) { g.save(); g.translate(0, -r); g.fillText(ch, 0, 0); g.restore(); g.rotate(step); }
+  g.restore();
+}
 async function inviteImage() {
-  const W2 = 1080, H2 = 1600, c = document.createElement('canvas'); c.width = W2; c.height = H2;
-  const g = c.getContext('2d'), serif = "'Playfair Display', Georgia, serif", sans = "'Be Vietnam Pro', Arial, sans-serif";
-  const bg = g.createLinearGradient(0, 0, 0, H2); bg.addColorStop(0, '#0E2150'); bg.addColorStop(1, '#060D22'); g.fillStyle = bg; g.fillRect(0, 0, W2, H2);
-  g.strokeStyle = '#C9A35B'; g.lineWidth = 4; g.strokeRect(48, 48, W2 - 96, H2 - 96); g.lineWidth = 1.5; g.strokeRect(64, 64, W2 - 128, H2 - 128);
-  g.textAlign = 'center'; g.fillStyle = '#E9CF96';
-  g.font = `800 34px ${sans}`; g.fillText(`${CFG.flight.toUpperCase()}  ·  THIỆP MỜI CHÍNH THỨC`, W2 / 2, 170);
-  g.fillStyle = '#FFFFFF'; g.font = `700 76px ${serif}`; g.fillText('Lễ Tốt Nghiệp', W2 / 2, 290);
-  g.font = `600 44px ${sans}`; g.fillStyle = '#E9CF96'; g.fillText('Phan Ngọc Cao Cường', W2 / 2, 370);
-  g.font = `500 30px ${sans}`; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText('Tiếng Anh Thương Mại · CĐ Kinh tế Đối ngoại', W2 / 2, 420);
-  g.font = `italic 500 42px ${serif}`; g.fillStyle = '#FFFFFF';
-  let y = 540; wrapText(g, T(CFG.invite), W2 - 240).forEach(l => { g.fillText(l, W2 / 2, y); y += 62; });
-  y += 40; g.fillStyle = 'rgba(233,207,150,.35)'; g.fillRect(200, y, W2 - 400, 2); y += 90;
-  const row = (label, val, sub) => {
-    g.font = `700 26px ${sans}`; g.fillStyle = '#C9A35B'; g.fillText(label, W2 / 2, y); y += 56;
-    g.font = `700 44px ${sans}`; g.fillStyle = '#FFFFFF'; g.fillText(val, W2 / 2, y); y += sub ? 48 : 80;
-    if (sub) { g.font = `500 30px ${sans}`; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(sub, W2 / 2, y); y += 80; }
+  const { W: W2, H: H2 } = IV, c = document.createElement('canvas'); c.width = W2; c.height = H2;
+  const g = c.getContext('2d'), serif = "'Playfair Display', Georgia, serif", sans = "'Be Vietnam Pro', Arial, sans-serif", script = "'Dancing Script', cursive";
+  try { await Promise.all(['700 80px "Dancing Script"', '700 80px "Playfair Display"', 'italic 500 40px "Playfair Display"', '700 30px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Aă Thiệp mời Cường ữ ế'))); } catch {}
+  const photo = await loadImg(CFG.invitePhoto);
+  // nền giấy kem có hạt
+  g.fillStyle = IV.cream; g.fillRect(0, 0, W2, H2);
+  for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(120,90,60,${Math.random() * .05})`; g.fillRect(Math.random() * W2, Math.random() * H2, 2, 2); }
+  g.strokeStyle = IV.gold; g.lineWidth = 2; g.strokeRect(36, 36, W2 - 72, H2 - 72);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  // tiêu đề
+  g.fillStyle = IV.pink; g.font = `700 26px ${sans}`; g.letterSpacing = '8px';
+  g.fillText(`${CFG.flight.toUpperCase()}  ·  THIỆP MỜI`, W2 / 2, 128); g.letterSpacing = '0px';
+  g.fillStyle = IV.navy; g.font = `700 96px ${serif}`; g.fillText('Lễ Tốt Nghiệp', W2 / 2, 236);
+  g.fillStyle = IV.coral; g.font = `700 54px ${script}`; g.fillText('mừng ngày hạ cánh', W2 / 2, 306);
+  // máy bay giấy + vệt bay nét đứt
+  g.save(); g.strokeStyle = IV.navy; g.globalAlpha = .45; g.setLineDash([10, 12]); g.lineWidth = 3;
+  g.beginPath(); g.moveTo(120, 420); g.bezierCurveTo(150, 330, 230, 380, 250, 300); g.stroke(); g.restore();
+  g.save(); g.translate(905, 380); g.rotate(-.35); g.fillStyle = IV.navy;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(-74, -22); g.lineTo(-58, 2); g.closePath(); g.fill();
+  g.fillStyle = '#3B4F8C'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-58, 2); g.lineTo(-50, 22); g.closePath(); g.fill(); g.restore();
+  g.save(); g.strokeStyle = IV.navy; g.globalAlpha = .45; g.setLineDash([10, 12]); g.lineWidth = 3;
+  g.beginPath(); g.moveTo(830, 395); g.bezierCurveTo(780, 420, 760, 470, 800, 500); g.stroke(); g.restore();
+  // ảnh trong khung vòm
+  const ax = 210, ay = 360, aw = 660, ah = 700, r = aw / 2;
+  const arch = (dx = 0) => { g.beginPath(); g.moveTo(ax - dx, ay + ah + dx); g.lineTo(ax - dx, ay + r); g.arc(ax + r, ay + r, r + dx, Math.PI, 0); g.lineTo(ax + aw + dx, ay + ah + dx); g.closePath(); };
+  g.save(); g.shadowColor = 'rgba(60,40,30,.25)'; g.shadowBlur = 40; g.shadowOffsetY = 16; g.fillStyle = '#fff'; arch(14); g.fill(); g.restore();
+  g.save(); arch(); g.clip();
+  if (photo) { const s = Math.max(aw / photo.width, ah / photo.height); g.drawImage(photo, ax + (aw - photo.width * s) / 2, ay, photo.width * s, photo.height * s); }
+  else { g.fillStyle = '#E9DFD0'; g.fillRect(ax, ay, aw, ah); }
+  g.restore();
+  g.strokeStyle = IV.gold; g.lineWidth = 2; arch(30); g.stroke();
+  // hoa giấy quanh khung
+  [[200, 470, 46, .3], [160, 560, 34, 1.4], [235, 600, 26, 2.2], [880, 1000, 44, .9], [930, 920, 30, 2.6], [845, 1080, 24, 1.8], [180, 1040, 22, .6]].forEach(p => ivPetals(g, ...p));
+  // con dấu "Class of 2026"
+  const sx = 860, sy = 760, sr = 92;
+  g.save(); g.translate(sx, sy); g.rotate(-.18); g.fillStyle = IV.navy; g.beginPath(); g.arc(0, 0, sr, 0, 7); g.fill();
+  g.strokeStyle = '#F4D27A'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, sr - 12, 0, 7); g.stroke();
+  g.fillStyle = '#F4D27A'; g.font = `700 17px ${sans}`; ivArc(g, ' CLASS OF 2026 · THANH XUÂN ·', 0, 0, sr - 34, 0);
+  g.fillStyle = '#fff'; g.font = `700 40px ${serif}`; g.fillText('2026', 0, 14); g.restore();
+  // tên + ngành
+  let y = 1180;
+  g.fillStyle = IV.navy; g.font = `700 66px ${serif}`; g.fillText('Phan Ngọc Cao Cường', W2 / 2, y);
+  g.fillStyle = IV.ink; g.globalAlpha = .7; g.font = `500 28px ${sans}`; g.fillText('Tiếng Anh Thương Mại  ·  CĐ Kinh tế Đối ngoại', W2 / 2, y + 52); g.globalAlpha = 1;
+  // lời mời
+  y += 128; g.fillStyle = IV.ink; g.font = `italic 500 33px ${serif}`;
+  wrapText(g, T(CFG.invite), W2 - 240).forEach(l => { g.fillText(l, W2 / 2, y); y += 48; });
+  // ngày giờ & địa điểm kiểu thẻ lên máy bay
+  y += 26;
+  const cell = (x, label, val, sub, al = 'center') => {
+    g.textAlign = al; g.fillStyle = IV.pink; g.font = `700 22px ${sans}`; g.letterSpacing = '5px'; g.fillText(label, x, y); g.letterSpacing = '0px';
+    g.fillStyle = IV.navy; g.font = `700 44px ${sans}`; g.fillText(val, x, y + 56);
+    g.fillStyle = IV.ink; g.globalAlpha = .75; g.font = `500 27px ${sans}`; g.fillText(sub, x, y + 96); g.globalAlpha = 1;
   };
-  row('THỜI GIAN', `${CFG.time} · Thứ Ba, 08/12/2026`);
-  row('ĐỊA ĐIỂM', 'Nhà hát Hòa Bình', '240 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM');
-  if (CFG.phone) row('LIÊN HỆ', CFG.phone);
-  g.font = `700 26px ${sans}`; g.fillStyle = '#C9A35B'; g.fillText('KHÁCH MỜI', W2 / 2, H2 - 190);
-  g.font = `700 54px ${serif}`; g.fillStyle = '#FFFFFF'; g.fillText(G.name || '', W2 / 2, H2 - 120);
-  return c.toDataURL('image/png');
+  cell(W2 * .28, 'NGÀY', '08.12.2026', 'Thứ Ba'); cell(W2 * .72, 'GIỜ', CFG.time.replace(/\s/g, ''), 'chiều');
+  g.fillStyle = IV.gold; g.fillRect(W2 / 2 - 1, y - 20, 2, 124);
+  y += 168; cell(W2 / 2, 'ĐỊA ĐIỂM', 'Nhà hát Hòa Bình', '240 Đường 3 Tháng 2, P. Hòa Hưng, TP.HCM');
+  g.textAlign = 'center';
+  // cuống vé: tên khách
+  const ty = H2 - 300, th = 230, tx = 70, tw = W2 - 140;
+  g.fillStyle = IV.navy; g.beginPath(); g.roundRect(tx, ty, tw, th, 22); g.fill();
+  g.fillStyle = IV.cream; [tx, tx + tw].forEach(x => { g.beginPath(); g.arc(x, ty + th / 2, 26, 0, 7); g.fill(); });
+  g.strokeStyle = 'rgba(244,210,122,.6)'; g.setLineDash([8, 10]); g.lineWidth = 2; g.beginPath(); g.moveTo(tx + tw - 210, ty + 20); g.lineTo(tx + tw - 210, ty + th - 20); g.stroke(); g.setLineDash([]);
+  const mx = tx + (tw - 210) / 2;
+  g.fillStyle = '#F4D27A'; g.font = `700 22px ${sans}`; g.letterSpacing = '6px'; g.fillText('THÂN MỜI', mx, ty + 56); g.letterSpacing = '0px';
+  const guest = G.name || 'Bạn thân mến';
+  let fs = 76; do { g.font = `700 ${fs}px ${script}`; fs -= 4; } while (g.measureText(guest).width > tw - 300 && fs > 36);
+  g.fillStyle = '#fff'; g.fillText(guest, mx, ty + 140);
+  if (CFG.phone) { g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `500 22px ${sans}`; g.fillText(`Liên hệ: ${CFG.phone}`, mx, ty + 192); }
+  // mã vạch trang trí trên cuống
+  const bx = tx + tw - 180;
+  for (let k = 0, x = bx; x < bx + 150; k++) { const w = [2, 4, 3, 6][(k * 7) % 4]; g.fillStyle = '#F4D27A'; g.fillRect(x, ty + 50, w, 110); x += w + [3, 5, 4][(k * 5) % 3]; }
+  g.fillStyle = '#F4D27A'; g.font = `700 18px ${sans}`; g.fillText('CCC · 2026', bx + 75, ty + 190);
+  return c.toDataURL('image/jpeg', .9);
 }
 $('#btnSave').onclick = async () => {
   try { await document.fonts.ready; } catch {}
-  const url = await inviteImage();
+  const url = $('#ivPoster').getAttribute('src') || await inviteImage();
   $('#saveImg').src = url; $('#saveDl').href = url; $('#saveOv').classList.add('on');
 };
 $('#saveClose').onclick = () => $('#saveOv').classList.remove('on');
