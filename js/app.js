@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261202b'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261202b';
+import * as W from './world.js?v=20261202c'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202c';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {

@@ -497,6 +497,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5.5-1.8C6 9 12 9 12 9zM12 9c1.5-3 5-4 5.5-1.8C18 9 12 9 12 9z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></symbol>
 </svg>
 <div class="app" id="app">
@@ -596,6 +597,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
         <div><svg class="ic"><use href="#i-touch"/></svg><div><b>Kéo ngón tay</b> sang trái / phải để lái máy bay.</div></div>
         <div><svg class="ic"><use href="#i-star"/></svg><div>Mỗi lượt chỉ có <b>một loại vật phẩm</b> bay tới. Ăn được là mở một kỷ niệm của Cường. Đủ <b id="fTotal">5</b> vật phẩm là 100%.</div></div>
         <div><svg class="ic"><use href="#i-coin"/></svg><div>Nhặt thêm <b>xu vàng</b> để lên bảng xếp hạng.</div></div>
+        <div><svg class="ic"><use href="#i-gift"/></svg><div>Từ <b>02/12 – 07/12</b>, ai <b>cao điểm nhất</b> bảng xếp hạng sẽ nhận <b>quà</b> từ Cường 🎁</div></div>
       </div>
       <button class="btn mt" id="fStart">Bắt đầu <svg class="ic"><use href="#i-play"/></svg></button>
     </div></div>
@@ -692,7 +694,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
         <div class="kick">Cẩm nang khách mời · Thanh Xuân 2026</div>
         <h2>Lưu ý dự lễ tốt nghiệp của Cường</h2>
         <p>Cảm ơn mọi người đã dành thời gian đến chung vui cùng mình! Lưu lại vài bí kíp nhỏ bên dưới để di chuyển và hẹn gặp nhau thật thuận tiện nhé 🌻🫶</p>
-        <div class="gd-chips"><span>🗓️ 15:00 – 17:00 · Thứ Ba, 08/12/2026</span><span>📍 Nhà hát Hòa Bình (240 Đường 3/2, Q.10)</span></div>
+        <div class="gd-chips"><span>🗓️ Bắt đầu lễ: 16:45 · Thứ Ba, 08/12/2026</span><span>📍 Nhà hát Hòa Bình (240 Đường 3/2, Q.10)</span></div>
       </div>
       <div class="gd-sec">
         <h3><span>🛵</span>1. Địa điểm gửi xe lân cận</h3>
@@ -704,9 +706,8 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
       </div>
       <div class="gd-sec">
         <h3><span>⏰</span>2. Thời gian hẹn gặp &amp; điểm tập kết</h3>
-        <div class="gd-pt"><b>🕒 Khung giờ hẹn đẹp nhất</b><p>Vì lễ diễn ra buổi chiều (15:00) và sinh viên trao bằng xong sẽ ra ngoài theo đợt, mọi người tranh thủ tới trước giờ lễ (tầm 14:30 – 14:45) là lý tưởng nhất để tụi mình chụp hình trước nhé.</p></div>
-        <div class="gd-pt"><b>📍 Điểm hẹn cố định</b><p>Khi tới nơi, mọi người cứ di chuyển thẳng tới khu vực bên hông Việt Nam Quốc Tự / phía sau Nhà hát đứng cho mát rồi nhắn Cường ra đón. Đừng đi lòng vòng tìm nhau vì sảnh chính cực kỳ đông!</p></div>
-        <div class="gd-pt"><b>🎓 Khách có vé vào hội trường</b><p>Vé người thân ngồi theo hàng xếp tự do; nếu có bạn bè cùng khoa/cùng khung giờ thì có thể đi chung vào xếp hàng cho vui.</p></div>
+        <div class="gd-pt"><b>🕒 Khung giờ hẹn đẹp nhất</b><p>Lễ tốt nghiệp chính thức bắt đầu lúc 16:45, nên mọi người có mặt vào lúc 15:00 để tụi mình chụp hình trước là lý tưởng nhất nhé!</p></div>
+        <div class="gd-pt"><b>📍 Điểm hẹn cố định</b><p>Khi tới nơi, mọi người cứ di chuyển thẳng tới khu vực phía sau Nhà hát (bên phải từ cổng bước vào) đứng cho mát rồi nhắn Cường ra đón. Đừng đi lòng vòng tìm nhau vì sảnh chính cực kỳ đông!</p></div>
       </div>
       <div class="gd-sec">
         <h3><span>📶</span>3. Sóng điện thoại &amp; tư trang</h3>
@@ -714,14 +715,14 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
         <div class="gd-pt"><b>🎒 Giữ kỹ đồ đạc cá nhân</b><p>Trời đông người chen chúc, mọi người nhớ chú ý bảo quản kỹ điện thoại, ví tiền, túi xách và tư trang cá nhân cẩn thận nha.</p></div>
       </div>
       <div class="gd-sec">
-        <h3><span>📸</span>4. Góc chụp ảnh đẹp &amp; thoáng mát</h3>
-        <div class="gd-pt"><b>✨ Tránh cảnh xếp hàng chen lấn</b><p>Khu vực sảnh chính và background của trường chắc chắn sẽ cực kỳ đông người đứng chờ chụp.</p></div>
-        <div class="gd-pt"><b>🌿 Tọa độ chụp hình gợi ý</b><p>Tụi mình có thể di chuyển ra phía sau Nhà hát Hòa Bình, sang khuôn viên chùa Việt Nam Quốc Tự kế bên hoặc ghé các quán cà phê lân cận để chụp ảnh thoải mái và lung linh hơn nhé!</p></div>
+        <h3><span>⚠️</span>4. Chỗ đông đúc &amp; tọa độ gợi ý</h3>
+        <div class="gd-pt"><b>👥 Tránh sảnh chính quá tải</b><p>Khu vực sảnh chính và background của trường chắc chắn sẽ cực kỳ đông đúc, chen chúc và khó tìm thấy nhau.</p></div>
+        <div class="gd-pt"><b>📍 Tọa độ gặp mặt &amp; chụp hình</b><p>Mọi người di chuyển thẳng tới khu vực phía sau Nhà hát (bên phải từ cổng bước vào) — đây cũng là điểm hẹn cố định của tụi mình để đứng cho thoáng mát và chụp hình thoải mái nhất nhé!</p></div>
       </div>
       <div class="gd-ft">
         <small>Liên hệ nhanh khi tới nơi</small>
         <a class="cfg-phone"></a><span>(Cường)</span>
-        <p>Hẹn gặp mọi người vào chiều Thứ Ba, ngày 08/12/2026 tại Nhà hát Hòa Bình để chung vui cùng Cường nha! 🌻🫶🎓</p>
+        <p>Hẹn gặp mọi người vào lúc 15:00 chiều Thứ Ba, ngày 08/12/2026 tại Nhà hát Hòa Bình nhé! 🌻🫶🎓</p>
       </div>
     </div>
   </div></div>
@@ -751,6 +752,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261202b"></script>
+<script type="module" src="js/app.js?v=20261202c"></script>
 </body>
 </html>

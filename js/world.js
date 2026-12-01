@@ -336,6 +336,10 @@ function cloudTex() {
       gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.55, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
+    // điện thoại dither gradient từng kênh màu → chỗ gần trong suốt thành hạt tím/xanh; ép về trắng, chỉ giữ alpha
+    const im = g.getImageData(0, 0, w, h), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 255; if (d[i + 3] < 3) d[i + 3] = 0; }
+    g.putImageData(im, 0, 0);
   });
   return _cloudTex;
 }
