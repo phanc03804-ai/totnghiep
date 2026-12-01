@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261130g'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261130g';
+import * as W from './world.js?v=20261201a'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201a';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -15,8 +15,8 @@ const CFG = {
   flight: 'Thanh Xuân 2026',
   time: '15:00 – 17:30',
   phone: '0938 544 325', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
-  passportPhoto: 'img/passport.jpg', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
-  faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg', captain: 'img/captain-face.jpg?v=2' }, // ảnh đại diện mỗi nhân vật trong khung thoại
+  passportPhoto: 'img/passport.jpg?v=2', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
+  faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg?v=2', captain: 'img/captain-face.jpg?v=2' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
   nick: { checkin: 'C con cá', gate: 'Cường cọc cằn', captain: 'Cường cơ trưởng' },
   // Chặng 1: thẻ tiêu đề + giọng Cường thu sẵn (voice). Các câu trong lines hiện lần lượt theo giọng nói:
@@ -59,7 +59,7 @@ const CFG = {
   // Chặng 4: ảnh lễ phục cử nhân (chưa có thì dùng ảnh Cường tách nền)
   gradPhoto: 'img/grad.jpg',
   // Thư cảm ơn: nhạc tách từ video montage của Cường + trình chiếu mờ toàn bộ ảnh (ảnh ngang 3 tấm một khung, ảnh dọc 1 tấm)
-  montage: { groups: ['doan', 'ban-dau', 'thanh-tich', 'cong-viec', 'gia-dinh', 'thay-co', 'ban-be'], every: 3.2 },
+  montage: { groups: ['doan', 'ban-dau', 'thanh-tich', 'cong-viec', 'gia-dinh', 'chang3', 'thay-co', 'ban-be'], every: 3.2 },
   // thư cảm ơn cuối: mỗi nhóm một lá (lá "friend" dùng chung cho bạn bè, crush và "khác")
   letters: {
     family: 'Gửi gia đình thương yêu của con,\n\nHành trình những năm tháng cao đẳng của con cuối cùng cũng đã hạ cánh an toàn. Sau mỗi chặng bay mệt mỏi luôn là những bữa cơm chờ cửa, những lời hỏi han, và cả những hy sinh thầm lặng mà ba mẹ/gia đình chẳng bao giờ kể ra.\n\nCảm ơn gia đình đã luôn là đường băng vững chắc nhất để con dám ước mơ và cất cánh. Tấm bằng tốt nghiệp này mang tên con, nhưng niềm tự hào này là của cả nhà mình!',
@@ -217,6 +217,19 @@ function songStep(s, t) {
   if (i % 2 === 0) { const arp = [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1], ch[0] + 12, ch[1] + 12]; pluck(mtof(arp[i / 2] + 12), t, brk ? .08 : .13); }
   if (full && i % 2 === 0) { const n = MEL[bar % 4][i / 2]; if (n) { synthTone('triangle', mtof(n), t, .3, .12, 4000); pluck(mtof(n), t, .05, .2); } }
 }
+// nốt đệm vào/ra từ từ (không gõ như piano)
+function padTone(f, t, dur, vol) {
+  const c = AU.ctx, o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 900;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .35); g.gain.linearRampToValueAtTime(0, t + dur * 1.1);
+  o.connect(fl); fl.connect(g); g.connect(SYN.bus); o.start(t); o.stop(t + dur * 1.15);
+}
+// nhạc nền chặng 1: hợp âm đệm êm + vài nốt rải thưa, không trống – để giọng đọc nổi lên
+function calmStep(s, t) {
+  const i = s % 16, bar = Math.floor(s / 16), ch = CH[bar % 4], spb = 60 / 66;
+  if (i === 0) ch.forEach(m => { padTone(mtof(m), t, spb * 4, .06); padTone(mtof(m - 12), t, spb * 4, .035); });
+  if (i % 4 === 2) pluck(mtof([ch[0], ch[1], ch[2], ch[1]][(i - 2) / 4] + 12), t, .05, .9);
+}
 function houseStep(s, t) {
   const i = s % 16, bar = Math.floor(s / 16), ch = CH[(bar + 2) % 4], up = bar % 8 >= 4;
   if (i % 4 === 0) drum(t, 'kick', 1);
@@ -226,7 +239,7 @@ function houseStep(s, t) {
   if (i % 4 === 2) ch.forEach(m => { synthTone('sawtooth', mtof(m), t, .17, .05, 2400); synthTone('sawtooth', mtof(m) * 1.006, t, .17, .04, 2400); });
   if (up) { const arp = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2] + 12, ch[0] + 12]; synthTone('square', mtof(arp[i % 6] + 12), t, .09, .045, 5000); }
 }
-const TRACKS = { bgm: { el: $('#bgm'), fn: songStep, bpm: 116 }, game: { el: $('#gameMusic'), fn: houseStep, bpm: 128 }, memo: { el: $('#memoMusic'), fn: songStep, bpm: 116 } };
+const TRACKS = { bgm: { el: $('#bgm'), fn: songStep, bpm: 116 }, game: { el: $('#gameMusic'), fn: houseStep, bpm: 128 }, memo: { el: $('#memoMusic'), fn: songStep, bpm: 116 }, calm: { el: null, fn: calmStep, bpm: 66 } };
 const MUS = { cur: null, vol: .5, started: false, want: 'bgm' };
 const hasFile = el => el && !el.error && el.networkState !== 3;
 function fadeEl(el, to, ms, then) {
@@ -526,7 +539,7 @@ ENTER.video = async () => {
   show(-1);
   const next = () => { if (S.stage !== 'video') return; a.pause(); go('fly'); };
   vidDone = next;
-  musicPlay('bgm', .1); $('#vcard').classList.add('on'); SFX.ding();
+  musicPlay('calm', .5); $('#vcard').classList.add('on'); SFX.ding();
   a.ontimeupdate = () => show(a.currentTime);
   a.onended = () => { show(99); setTimeout(next, 1400); };
   if (!a.src) { a.src = st.voice; a.load(); }
@@ -596,15 +609,18 @@ function photoSlides(groups, perLand) {
   return out;
 }
 const coverOf = g => { const l = PHOTOS[g] || [], p = l.find(x => x[1] === 'p') || l[0]; return p ? `media/photos/${g}/${p[0]}` : ''; };
-// chạy các khung trong box, mỗi khung every giây rồi mờ dần sang khung sau; ảnh chỉ tải trước 1 khung. Trả về hàm dừng
+// chạy các khung trong box, mỗi khung every giây rồi mờ dần sang khung sau. Trả về hàm dừng.
+// Mỗi lúc chỉ giữ khung đang hiện và khung đang mờ đi (tải trước ảnh khung kế), để điện thoại không hết bộ nhớ rồi tự tải lại trang
 function slideshow(box, slides, every, loop = true) {
-  box.innerHTML = slides.map(s => `<div class="sl">${s.map(src => `<i data-src="${src}"></i>`).join('')}</div>`).join('');
-  const ds = [...box.children]; if (!ds.length) return () => {};
-  const load = d => d && d.querySelectorAll('i[data-src]').forEach(i => { i.style.backgroundImage = `url('${i.dataset.src}')`; i.removeAttribute('data-src'); });
-  let i = 0; ds[0].classList.add('on'); load(ds[0]); load(ds[1]);
+  box.innerHTML = ''; if (!slides.length) return () => {};
+  const make = s => { const d = document.createElement('div'); d.className = 'sl'; d.innerHTML = s.map(src => `<i style="background-image:url('${src}')"></i>`).join(''); box.appendChild(d); return d; };
+  const pre = s => s && s.forEach(src => { new Image().src = src; });
+  let i = 0, cur = make(slides[0]); void cur.offsetWidth; cur.classList.add('on'); pre(slides[1]);
   const t = setInterval(() => {
-    if (PAUSE.on || (!loop && i === ds.length - 1)) return;
-    ds[i].classList.remove('on'); i = (i + 1) % ds.length; ds[i].classList.add('on'); load(ds[(i + 1) % ds.length]);
+    if (PAUSE.on || (!loop && i === slides.length - 1)) return;
+    i = (i + 1) % slides.length;
+    const old = cur; cur = make(slides[i]); void cur.offsetWidth; cur.classList.add('on'); old.classList.remove('on');
+    setTimeout(() => old.remove(), 1800); pre(slides[(i + 1) % slides.length]);
   }, every * 1000);
   return () => clearInterval(t);
 }

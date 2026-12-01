@@ -194,7 +194,7 @@ BUILD.airport = async ({ variant = 'checkin', cam = 'counter', onArrive = () => 
   });
   [-3.3, 3.3].forEach(x => { const belt = box(.03, .08, 2, std('#FF8000')); belt.position.set(x, .9, 2.4); scene.add(belt); });
 
-  const agent = variant === 'customs' ? await photoActor('img/gate.webp', 2.5) : await photoActor('img/cuong.webp', 2.5);
+  const agent = variant === 'customs' ? await photoActor('img/gate.webp?v=2', 2.5) : await photoActor('img/cuong.webp', 2.5);
   agent.userData.baseY = 1.95; agent.position.set(variant === 'customs' ? .1 : -.15, 1.95, -1.55); scene.add(agent);
 
   if (variant === 'customs') { // cổng soi chiếu an ninh camera sẽ đi xuyên qua
