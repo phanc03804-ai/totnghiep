@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201c'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201c';
+import * as W from './world.js?v=20261201d'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201d';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -231,6 +231,14 @@ function calmStep(s, t) {
   if (i === 0) ch.forEach(m => { padTone(mtof(m), t, spb * 4, .06); padTone(mtof(m - 12), t, spb * 4, .035); });
   if (i % 4 === 2) pluck(mtof([ch[0], ch[1], ch[2], ch[1]][(i - 2) / 4] + 12), t, .05, .9);
 }
+// nhạc chặng 3: hợp âm đệm dài + giai điệu chậm, nốt rải nhẹ, không trống – du dương khi đọc lời kể
+const DREAM = [[72, null, 76, 79, 77, null, 76, null], [74, null, 71, null, 72, 74, 76, null], [76, null, 72, 74, 76, null, 79, 77], [76, null, 74, null, 72, null, null, null]];
+function dreamStep(s, t) {
+  const i = s % 16, bar = Math.floor(s / 16), ch = CH[bar % 4], spb = 60 / 76;
+  if (i === 0) ch.forEach(m => { padTone(mtof(m), t, spb * 4, .055); padTone(mtof(m - 12), t, spb * 4, .03); });
+  if (i % 2 === 0) pluck(mtof([ch[0], ch[1], ch[2], ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2], ch[1]][i / 2] + 12), t, .025, .7);
+  if (i % 2 === 0) { const n = DREAM[bar % 4][i / 2]; if (n) padTone(mtof(n), t, spb * 1.6, .07); }
+}
 function houseStep(s, t) {
   const i = s % 16, bar = Math.floor(s / 16), ch = CH[(bar + 2) % 4], up = bar % 8 >= 4;
   if (i % 4 === 0) drum(t, 'kick', 1);
@@ -240,7 +248,7 @@ function houseStep(s, t) {
   if (i % 4 === 2) ch.forEach(m => { synthTone('sawtooth', mtof(m), t, .17, .05, 2400); synthTone('sawtooth', mtof(m) * 1.006, t, .17, .04, 2400); });
   if (up) { const arp = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2] + 12, ch[0] + 12]; synthTone('square', mtof(arp[i % 6] + 12), t, .09, .045, 5000); }
 }
-const TRACKS = { bgm: { el: $('#bgm'), fn: songStep, bpm: 116 }, game: { el: $('#gameMusic'), fn: houseStep, bpm: 128 }, memo: { el: $('#memoMusic'), fn: songStep, bpm: 116 }, calm: { el: null, fn: calmStep, bpm: 66 } };
+const TRACKS = { bgm: { el: $('#bgm'), fn: songStep, bpm: 116 }, game: { el: $('#gameMusic'), fn: houseStep, bpm: 128 }, memo: { el: $('#memoMusic'), fn: songStep, bpm: 116 }, calm: { el: null, fn: calmStep, bpm: 66 }, dream: { el: null, fn: dreamStep, bpm: 76 } };
 const MUS = { cur: null, vol: .5, started: false, want: 'bgm' };
 const hasFile = el => el && !el.error && el.networkState !== 3;
 function fadeEl(el, to, ms, then) {
@@ -596,23 +604,26 @@ $('#fStart').onclick = () => {
 // ảnh của các nhóm thành từng khung: ảnh dọc đứng một mình, ảnh ngang xếp chồng perLand tấm một khung.
 // Trong mỗi nhóm ảnh tập thể chiếu trước, ảnh cá nhân (cờ c) chiếu sau; montage bỏ ảnh trùng (cờ d)
 const PHOTO_V = '?v=3';   // đổi khi xử lý lại ảnh
+// ảnh của một nhóm theo thứ tự chiếu: tập thể → cá nhân → ảnh có thầy hói (z); bỏ ảnh trùng (d)
+const photoList = g => {
+  const all = (PHOTOS[g] || []).filter(([, , fl = '']) => !fl.includes('d')).map(([f, o, fl = '']) => ({ f, o, fl }));
+  const rank = p => p.fl.includes('z') ? 2 : p.fl.includes('c') ? 1 : 0;
+  return [0, 1, 2].flatMap(r => all.filter(p => rank(p) === r));
+};
 function photoSlides(groups, perLand, montage = false) {
-  const out = [];
+  const out = [], last = [];
   for (const g of [].concat(groups)) {
-    const all = (PHOTOS[g] || []).filter(([, , fl = '']) => !(montage && fl.includes('d')))
-      .map(([f, o, fl = '']) => ({ src: `media/photos/${g}/${f}${PHOTO_V}`, o, solo: fl.includes('c') }));
-    for (const list of [all.filter(p => !p.solo), all.filter(p => p.solo)]) {
-      const land = list.filter(p => p.o === 'l');
-      let buf = [];
-      list.forEach(p => {
-        if (p.o === 'p') out.push([p.src]);
-        else { buf.push(p.src); if (buf.length === perLand) { out.push(buf); buf = []; } }
-      });
-      // khung cuối còn thiếu ảnh ngang thì mượn lại ảnh đầu cho đủ
-      if (buf.length) { let k = 0; while (buf.length < perLand && land.length > buf.length) buf.push(land[k++].src); out.push(buf); }
-    }
+    let buf = [], cur = 0;
+    const flush = () => { if (buf.length) { (cur === 2 && montage ? last : out).push(buf); buf = []; } };
+    photoList(g).forEach(p => {
+      const r = p.fl.includes('z') ? 2 : p.fl.includes('c') ? 1 : 0, src = `media/photos/${g}/${p.f}${PHOTO_V}`;
+      if (r !== cur) { flush(); cur = r; }
+      if (p.o === 'p') (r === 2 && montage ? last : out).push([src]);
+      else { buf.push(src); if (buf.length === perLand) flush(); }
+    });
+    flush();   // khung cuối thiếu ảnh ngang thì để ít ảnh hơn, không lặp ảnh
   }
-  return out;
+  return out.concat(last);   // montage: ảnh có thầy hói dồn về cuối
 }
 // chạy các khung trong box, mỗi khung every giây rồi mờ dần sang khung sau. Trả về hàm dừng.
 // Mỗi lúc chỉ giữ khung đang hiện và khung đang mờ đi (tải trước ảnh khung kế), để điện thoại không hết bộ nhớ rồi tự tải lại trang
@@ -639,7 +650,8 @@ function showPoster(k, last) {
   if (!slides.length) $('#pImg').innerHTML = `<div class="empty"><span>${it.emoji}</span>Ảnh sẽ được thêm sau</div>`;
   $('#pKind').textContent = it.kind; $('#pTitle').textContent = it.title; $('#pText').textContent = T(it.text);
   const bar = $('#pBar'), ov = $('#poster');
-  bar.style.animationDuration = slideDur(slides.length, CFG.posterTime) + 's';
+  const dur = slideDur(slides.length, CFG.posterTime);
+  bar.style.animationDuration = dur + 's'; $('#pSkip').style.animationDelay = dur * 2 / 3 + 's';
   ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
   posterLast = last; musicLevel(.2); engineStart(.12);
 }
@@ -725,9 +737,9 @@ function flyToBeacon() {
 LEAVE.storm = () => { holdEnd(); clearInterval(ST.loop); ST.timers.forEach(clearTimeout); stormApi = null; };
 
 /* ================= TRONG ÁNH SÁNG: MÁY BAY LƯỚT TRONG NẮNG + POSTER GIA ĐÌNH / THẦY CÔ / BẠN BÈ ================= */
-const LT = { i: 0, typeT: 0, stop: () => {} };
+const LT = { i: 0, typeT: 0, stop: () => {}, pins: null };
 ENTER.light = async (arg) => {
-  engineStart(.22); musicPlay('bgm', .5);
+  engineStart(.22); musicPlay('dream', .6);
   $('#ltEnd').classList.remove('on'); $('#ltCard').classList.remove('on');
   LT.i = 0;
   // đi tiếp từ chặng 3 thì dùng luôn cảnh bay đó; vào thẳng thì dựng cảnh bay mới
@@ -742,7 +754,9 @@ function showFrame() {
   if (!slides.length) $('#ltImg').innerHTML = `<div class="empty">${icon('heart')}Ảnh ${esc(f.label)}<br>sẽ được thêm sau</div>`;
   $('#ltKick').textContent = `${LT.i + 1}/${CFG.storm.frames.length}`; $('#ltLabel').textContent = f.label;
   // đủ thời gian chạy hết ảnh và gõ xong lời kể
-  $('#ltBar').style.animationDuration = Math.max(slideDur(slides.length, CFG.storm.posterTime, CFG.storm.slideTime), T(f.text).length * .028 + 3) + 's';
+  const dur = Math.max(slideDur(slides.length, CFG.storm.posterTime, CFG.storm.slideTime), T(f.text).length * .028 + 3);
+  $('#ltBar').style.animationDuration = dur + 's'; $('#ltSkip').style.animationDelay = dur * 2 / 3 + 's';
+  if (LT.i === CFG.storm.frames.length - 1) buildPins();   // dựng sẵn poster tổng kết trong lúc khung cuối đang chạy
   card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); SFX.ding();
   // lời kể chạy từng chữ bên cạnh poster
   const full = T(f.text), el = $('#ltText'); let i = 0; el.textContent = ''; clearTimeout(LT.typeT);
@@ -756,21 +770,27 @@ function nextFrame() {
   if (LT.i < CFG.storm.frames.length) setTimeout(() => S.stage === 'light' && showFrame(), 350);
   else setTimeout(() => {
     if (S.stage !== 'light') return;
-    // câu kết kèm poster ghép toàn bộ ảnh chặng 3 kiểu Pinterest: ảnh giữ nguyên khung, dài quá thì tự cuộn chậm
-    const pins = CFG.storm.frames.flatMap(f => (PHOTOS[f.photos] || []).map(([n]) => `media/photos-sm/${f.photos}/${n}${PHOTO_V}`));
-    const box = $('#ltPin');
-    box.innerHTML = `<div class="pin-in">${pins.map(src => `<img src="${src}" alt="">`).join('')}</div>`;
-    Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => {
-      const inn = box.firstElementChild, d = inn.scrollHeight - box.clientHeight + 12;
-      if (d > 0) { inn.style.setProperty('--d', -d + 'px'); inn.style.animationDuration = Math.max(9, d / 36) + 's'; inn.classList.add('go'); }
-    });
     $('#ltEndTx').textContent = T(CFG.storm.end); $('#ltEnd').classList.add('on'); SFX.star();
+    (LT.pins || buildPins()).then(() => {
+      if (S.stage !== 'light') return;
+      const box = $('#ltPin'), inn = box.firstElementChild, d = inn.scrollHeight - box.clientHeight + 12;
+      if (d > 0) { inn.style.setProperty('--d', -d + 'px'); inn.style.animationDuration = Math.max(8, d / 45) + 's'; inn.classList.add('go'); }
+    });
   }, 600);
+}
+// poster ghép toàn bộ ảnh chặng 3 kiểu Pinterest (ảnh giữ nguyên khung, ảnh có thầy hói ở cuối); trả về promise khi ảnh đã tải xong (tối đa 4 giây)
+function buildPins() {
+  const pins = CFG.storm.frames.flatMap(f => photoList(f.photos).map(p => [p.fl.includes('z'), `media/photos-sm/${f.photos}/${p.f}${PHOTO_V}`]));
+  const srcs = [...pins.filter(p => !p[0]), ...pins.filter(p => p[0])].map(p => p[1]);
+  const box = $('#ltPin');
+  box.innerHTML = `<div class="pin-in">${srcs.map(src => `<img src="${src}" alt="">`).join('')}</div>`;
+  const loaded = Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+  return LT.pins = Promise.race([loaded, new Promise(r => setTimeout(r, 4000))]);
 }
 $('#ltBar').addEventListener('animationend', nextFrame);
 $('#ltSkip').onclick = () => { SFX.blip(3); nextFrame(); };
 $('#ltNext').onclick = () => go('landing');
-LEAVE.light = () => { clearTimeout(LT.typeT); LT.stop(); $('#ltPin').innerHTML = ''; };
+LEAVE.light = () => { clearTimeout(LT.typeT); LT.stop(); $('#ltPin').innerHTML = ''; LT.pins = null; };
 
 /* ================= CHẶNG 4: ĐÁP CÁNH AN TOÀN ================= */
 ENTER.landing = async () => {
@@ -797,12 +817,15 @@ ENTER.letter = () => {
   musicPlay('memo', .8); W.clear();
   montageStop(); montageStop = slideshow($('#slides'), photoSlides(CFG.montage.groups, 3, true), CFG.montage.every);
   const el = $('#letterTxt'), full = T(CFG.letters[relNow().letter] || CFG.letters.friend); let i = 0;
-  $('#letterBtn').classList.remove('on'); el.innerHTML = '<span class="cur"></span>'; clearTimeout(letterT);
+  $('#letterBtn').classList.remove('on'); clearTimeout(letterT);
+  el.style.fontSize = ''; el.innerHTML = esc(full);
+  for (let fs = 20; fs > 12 && el.parentElement.scrollHeight > el.parentElement.clientHeight; fs -= .5) el.style.fontSize = fs + 'px';
+  el.innerHTML = '<span class="cur"></span><span class="rest">' + esc(full) + '</span>';
   const tick = () => {
     if (S.stage !== 'letter') return;
     if (PAUSE.on) { letterT = setTimeout(tick, 300); return; }
     i++; const ch = full[i - 1];
-    el.innerHTML = esc(full.slice(0, i)) + '<span class="cur"></span>';
+    el.innerHTML = esc(full.slice(0, i)) + '<span class="cur"></span><span class="rest">' + esc(full.slice(i)) + '</span>';
     if (i >= full.length) { setTimeout(() => $('#letterBtn').classList.add('on'), 600); return; }
     letterT = setTimeout(tick, ch === '\n' ? 320 : (ch === '.' || ch === ',' || ch === '–') ? 260 : 55);
   };
