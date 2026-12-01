@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201h'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201h';
+import * as W from './world.js?v=20261201i'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201i';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -13,7 +13,7 @@ const CFG = {
   ],
   qTime: 10,
   flight: 'Thanh Xuân 2026',
-  time: '15:00 – 17:30',
+  time: '15:00 – 17:00',
   phone: '0938 544 325', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
   passportPhoto: 'img/passport.jpg?v=2', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
   faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg?v=2', captain: 'img/captain-face.jpg?v=2' }, // ảnh đại diện mỗi nhân vật trong khung thoại
@@ -652,7 +652,7 @@ function showPoster(k, last) {
   $('#pKind').textContent = it.kind; $('#pTitle').textContent = it.title; $('#pText').textContent = T(it.text);
   const bar = $('#pBar'), ov = $('#poster');
   const dur = slideDur(slides.length, CFG.posterTime);
-  bar.style.animationDuration = dur + 's'; $('#pSkip').style.animationDelay = dur * 2 / 3 + 's';
+  bar.style.animationDuration = dur + 's'; $('#pSkip').style.animationDelay = dur / 2 + 's';   // chặng 2: nút bỏ qua hiện sau nửa thời gian
   ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
   posterLast = last; musicLevel(.2); engineStart(.12);
 }
@@ -858,7 +858,7 @@ $('#rvLater').onclick = () => go('end');
 /* ================= THIỆP MỜI CHÍNH THỨC ================= */
 $('#lnkMap').href = CFG.map;
 $('#lnkCal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Lễ tốt nghiệp của Cao Cường') +
-  '&dates=20261208T080000Z/20261208T103000Z&location=' + encodeURIComponent('Nhà hát Hòa Bình, 240 Đường 3 Tháng 2, TP.HCM') + '&details=' + encodeURIComponent(`Chuyến bay ${CFG.flight} – hẹn gặp lúc ${CFG.time}!`);
+  '&dates=20261208T080000Z/20261208T100000Z&location=' + encodeURIComponent('Nhà hát Hòa Bình, 240 Đường 3 Tháng 2, TP.HCM') + '&details=' + encodeURIComponent(`Chuyến bay ${CFG.flight} – hẹn gặp lúc ${CFG.time}!`);
 ENTER.end = async () => {
   musicPlay('bgm', .4); W.clear();
   const total = S.game + (S.cls === 'biz' ? 20000 : 0);
