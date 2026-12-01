@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261202c'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261202c';
+import * as W from './world.js?v=20261202d'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202d';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -120,6 +120,12 @@ function confetti(n = 60) {
 async function apiGet(params) { const r = await fetch(CFG.API + '?' + new URLSearchParams(params)); return r.json(); }
 function apiPost(data) {
   return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ ...data, k: G.code, name: data.name ?? guestName() }) }).then(r => r.json()).catch(() => ({ ok: false }));
+}
+// ghi / cập nhật khách vào tab "Khách mời" (kể cả người bỏ qua thẳng tới thiệp)
+const STAGE_VI = { ticket: 'Nhập vé', end: 'Tới thiệp mời' };
+function apiVisit(stage) {
+  const rel = G.rel === 'other' ? (G.relText || 'Khác') : (REL[G.rel] || REL.friend).label;
+  return apiPost({ a: 'visit', name: G.name || '(chưa nhập tên)', rel, stage: STAGE_VI[stage] || stage, rsvp: S.rsvp ? (S.rsvp.go ? 'Đi' : 'Không đi') : 'Chưa trả lời' });
 }
 
 /* ================= ÂM THANH ================= */
@@ -394,6 +400,7 @@ $$('#relBtns button').forEach(b => b.onclick = () => { G.rel = b.dataset.rel; st
 $('#inRel').addEventListener('input', () => { G.relText = $('#inRel').value.trim().slice(0, 24); store.set('relText', G.relText); checkTicket(); });
 $('#tkDone').onclick = async () => {
   G.name = $('#inName').value.trim().slice(0, 30); store.set('name', G.name);
+  apiVisit('ticket');
   $('#tkName').textContent = G.name; $('#tkSeat').textContent = seatOf(G.code); SFX.win(); $('#inName').blur();
   await wait(900);
   $('#hold').classList.add('down');
@@ -878,6 +885,7 @@ $('#lnkCal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE
   '&dates=20261208T080000Z/20261208T100000Z&location=' + encodeURIComponent('Nhà hát Hòa Bình, 240 Đường 3 Tháng 2, TP.HCM') + '&details=' + encodeURIComponent(`Chuyến bay ${CFG.flight} – hẹn gặp lúc ${CFG.time}!`);
 ENTER.end = async () => {
   musicPlay('bgm', .4); W.clear();
+  apiVisit('end');
   const total = S.game + (S.cls === 'biz' ? 20000 : 0);
   if (total > 0) {
     if (total > S.best) { S.best = total; store.set('best', total); }
