@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201a'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201a';
+import * as W from './world.js?v=20261201b'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261201b';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -592,23 +592,26 @@ $('#fStart').onclick = () => {
   flightApi && flightApi.start();
 };
 /* ================= TRÌNH CHIẾU ẢNH (poster + montage) ================= */
-// ảnh của các nhóm thành từng khung: ảnh dọc đứng một mình, ảnh ngang xếp chồng perLand tấm một khung
-function photoSlides(groups, perLand) {
+// ảnh của các nhóm thành từng khung: ảnh dọc đứng một mình, ảnh ngang xếp chồng perLand tấm một khung.
+// Trong mỗi nhóm ảnh tập thể chiếu trước, ảnh cá nhân (cờ c) chiếu sau; montage bỏ ảnh trùng (cờ d)
+function photoSlides(groups, perLand, montage = false) {
   const out = [];
   for (const g of [].concat(groups)) {
-    const list = (PHOTOS[g] || []).map(([f, o]) => ({ src: `media/photos/${g}/${f}`, o }));
-    const land = list.filter(p => p.o === 'l');
-    let buf = [];
-    list.forEach(p => {
-      if (p.o === 'p') out.push([p.src]);
-      else { buf.push(p.src); if (buf.length === perLand) { out.push(buf); buf = []; } }
-    });
-    // khung cuối còn thiếu ảnh ngang thì mượn lại ảnh đầu nhóm cho đủ
-    if (buf.length) { let k = 0; while (buf.length < perLand && land.length > buf.length) buf.push(land[k++].src); out.push(buf); }
+    const all = (PHOTOS[g] || []).filter(([, , fl = '']) => !(montage && fl.includes('d')))
+      .map(([f, o, fl = '']) => ({ src: `media/photos/${g}/${f}`, o, solo: fl.includes('c') }));
+    for (const list of [all.filter(p => !p.solo), all.filter(p => p.solo)]) {
+      const land = list.filter(p => p.o === 'l');
+      let buf = [];
+      list.forEach(p => {
+        if (p.o === 'p') out.push([p.src]);
+        else { buf.push(p.src); if (buf.length === perLand) { out.push(buf); buf = []; } }
+      });
+      // khung cuối còn thiếu ảnh ngang thì mượn lại ảnh đầu cho đủ
+      if (buf.length) { let k = 0; while (buf.length < perLand && land.length > buf.length) buf.push(land[k++].src); out.push(buf); }
+    }
   }
   return out;
 }
-const coverOf = g => { const l = PHOTOS[g] || [], p = l.find(x => x[1] === 'p') || l[0]; return p ? `media/photos/${g}/${p[0]}` : ''; };
 // chạy các khung trong box, mỗi khung every giây rồi mờ dần sang khung sau. Trả về hàm dừng.
 // Mỗi lúc chỉ giữ khung đang hiện và khung đang mờ đi (tải trước ảnh khung kế), để điện thoại không hết bộ nhớ rồi tự tải lại trang
 function slideshow(box, slides, every, loop = true) {
@@ -751,15 +754,21 @@ function nextFrame() {
   if (LT.i < CFG.storm.frames.length) setTimeout(() => S.stage === 'light' && showFrame(), 600);
   else setTimeout(() => {
     if (S.stage !== 'light') return;
-    // câu kết kèm 3 poster vừa chiếu
-    $('#ltThumbs').innerHTML = CFG.storm.frames.map(f => { const c = coverOf(f.photos); return `<div class="th"><div class="ph"${c ? ` style="background-image:url('${c}')"` : ''}>${c ? '' : icon('heart')}</div><span>${esc(f.label)}</span></div>`; }).join('');
+    // câu kết kèm poster ghép toàn bộ ảnh chặng 3 kiểu Pinterest: ảnh giữ nguyên khung, dài quá thì tự cuộn chậm
+    const pins = CFG.storm.frames.flatMap(f => (PHOTOS[f.photos] || []).map(([n]) => `media/photos-sm/${f.photos}/${n}`));
+    const box = $('#ltPin');
+    box.innerHTML = `<div class="pin-in">${pins.map(src => `<img src="${src}" alt="">`).join('')}</div>`;
+    Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => {
+      const inn = box.firstElementChild, d = inn.scrollHeight - box.clientHeight + 12;
+      if (d > 0) { inn.style.setProperty('--d', -d + 'px'); inn.style.animationDuration = Math.max(14, d / 22) + 's'; inn.classList.add('go'); }
+    });
     $('#ltEndTx').textContent = T(CFG.storm.end); $('#ltEnd').classList.add('on'); SFX.star();
   }, 600);
 }
 $('#ltBar').addEventListener('animationend', nextFrame);
 $('#ltSkip').onclick = () => { SFX.blip(3); nextFrame(); };
 $('#ltNext').onclick = () => go('landing');
-LEAVE.light = () => { clearTimeout(LT.typeT); LT.stop(); };
+LEAVE.light = () => { clearTimeout(LT.typeT); LT.stop(); $('#ltPin').innerHTML = ''; };
 
 /* ================= CHẶNG 4: ĐÁP CÁNH AN TOÀN ================= */
 ENTER.landing = async () => {
@@ -784,7 +793,7 @@ $('#ldNext').onclick = () => go('letter');
 let letterT = 0, montageStop = () => {};
 ENTER.letter = () => {
   musicPlay('memo', .8); W.clear();
-  montageStop(); montageStop = slideshow($('#slides'), photoSlides(CFG.montage.groups, 3), CFG.montage.every);
+  montageStop(); montageStop = slideshow($('#slides'), photoSlides(CFG.montage.groups, 3, true), CFG.montage.every);
   const el = $('#letterTxt'), full = T(CFG.letters[relNow().letter] || CFG.letters.friend); let i = 0;
   $('#letterBtn').classList.remove('on'); el.innerHTML = '<span class="cur"></span>'; clearTimeout(letterT);
   const tick = () => {
@@ -853,7 +862,10 @@ async function loadWall() {
 }
 $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#wallRv').hidden = b.dataset.t !== 'rv'; $('#wallLb').hidden = b.dataset.t !== 'lb'; });
 $('#btnWish').onclick = () => go('review');
-$('#btnGuide').onclick = () => $('#guide').scrollIntoView({ behavior: 'smooth', block: 'start' });
+// cẩm nang: bấm nút mới mở ra
+$('#btnGuide').onclick = () => { $('#gdOv').classList.add('on'); $('#gdOv .gd-box').scrollTop = 0; };
+$('#gdClose').onclick = () => $('#gdOv').classList.remove('on');
+$('#gdOv').onclick = e => { if (e.target.id === 'gdOv') $('#gdOv').classList.remove('on'); };
 $('#wAgain').onclick = () => go('ticket');
 $('#wFly').onclick = () => go('fly');
 
