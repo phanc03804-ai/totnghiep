@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261202f'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261202f';
+import * as W from './world.js?v=20261202g'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202g';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -93,8 +93,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('tx26_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('tx26_' + k, JSON.stringify(v)); } catch {} },
 };
-// xoá một lần mọi kết quả thử còn lưu trên máy (đổi 'r1' nếu cần xoá lại)
-try { if (localStorage.getItem('tx26_reset') !== 'r1') { Object.keys(localStorage).filter(k => k.startsWith('tx26_') && k !== 'tx26_muted').forEach(k => localStorage.removeItem(k)); localStorage.setItem('tx26_reset', 'r1'); } } catch {}
+// xoá một lần mọi kết quả thử còn lưu trên máy (đổi 'r2' nếu cần xoá lại)
+try { if (localStorage.getItem('tx26_reset') !== 'r2') { Object.keys(localStorage).filter(k => k.startsWith('tx26_') && k !== 'tx26_muted').forEach(k => localStorage.removeItem(k)); localStorage.setItem('tx26_reset', 'r2'); } } catch {}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
