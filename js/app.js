@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261201j'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261201j';
+import * as W from './world.js?v=20261202a'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202a';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -58,7 +58,7 @@ const CFG = {
     end: 'Hóa ra {cuong} chưa bao giờ đi một mình. Cảm ơn gia đình từ phương xa, cảm ơn thầy cô và những người bạn đã luôn ở đó, tiếp thêm sức mạnh để {cuong} đi trọn vẹn qua những ngày giông bão nhất.',
   },
   // Chặng 4: ảnh lễ phục cử nhân (chưa có thì dùng ảnh Cường tách nền)
-  gradPhoto: 'img/grad.jpg',
+  gradPhoto: 'img/grad.jpg?v=3',
   invitePhotos: { school: 'img/iv-school.jpg', cuong: 'img/iv-cuong.webp', paper: 'img/iv-paper.jpg', star: 'img/iv-star.webp', arrow: 'img/iv-arrow.webp', flower: 'img/iv-flower.webp', rstar: 'img/iv-rstar.webp' },   // 2 ảnh gốc Cường gửi
   // Thư cảm ơn: nhạc tách từ video montage của Cường + trình chiếu mờ toàn bộ ảnh (ảnh ngang 3 tấm một khung, ảnh dọc 1 tấm)
   montage: { groups: ['doan', 'ban-dau', 'thanh-tich', 'cong-viec', 'gia-dinh', 'chang3', 'thay-co', 'ban-be'], every: 3.2 },
@@ -334,6 +334,7 @@ async function go(id, arg) {
   (LEAVE[S.stage] || (() => {}))();
   S.stage = id;
   if (id !== 'board') $('#gateCur').classList.remove('on');
+  if (id !== 'takeoff') $('#blackout').classList.remove('on');
   const app = $('#app'); app.classList.remove('paper', 'film', 'blur');
   if (id === 'end' || id === 'review') app.classList.add('paper');
   if (id === 'video' || id === 'letter') app.classList.add('film');
@@ -525,6 +526,8 @@ ENTER.board = async () => {
   if (S.stage !== 'board') return;
   SFX.ding();
   await say(ROLE.captain, `Kính chào quý hành khách, tôi là cơ trưởng Cường của chuyến bay ${CFG.flight}. Hôm nay, chúng ta sẽ cùng bay qua những năm tháng cao đẳng rực rỡ nhất. Quý khách vui lòng thắt dây an toàn, chuyến bay xin phép được cất cánh!`);
+  if (S.stage !== 'board') return;
+  $('#blackout').classList.add('on'); await wait(420);
   if (S.stage === 'board') go('takeoff');
 };
 ENTER.takeoff = async () => {
@@ -535,12 +538,13 @@ ENTER.takeoff = async () => {
   a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = AU.muted; }).catch(() => {});
   const el = $('#s-takeoff'); el.classList.remove('win');
   $('#cabinCap').querySelector('h2').textContent = 'Thắt dây an toàn';
-  await W.show('takeoff', {
+  const shown = W.show('takeoff', {
     duration: 11,
     // góc thứ 4 là nhìn qua cửa sổ khoang khách
     onShot: i => { el.classList.toggle('win', i === 3); if (i === 2) { engineStart(.85); vibrate(60); } if (i === 3) $('#cabinCap').querySelector('h2').textContent = 'Chúng ta đang cất cánh'; },
     onEnd: async () => { $('#whiteout').classList.add('on'); await wait(800); go('video'); setTimeout(() => $('#whiteout').classList.remove('on'), 300); },
   });
+  await shown; setTimeout(() => $('#blackout').classList.remove('on'), 120);   // cảnh cất cánh dựng xong mới mở màn
   setTimeout(() => engineStart(.65), 600);
 };
 

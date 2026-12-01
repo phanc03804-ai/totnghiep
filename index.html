@@ -263,6 +263,8 @@ p{margin:.45em 0;line-height:1.55}
 .gate-cur small{display:block;letter-spacing:.24em;font-size:11px;font-weight:700;color:var(--gold-l)}
 .gate-cur h2{font-size:26px;margin:10px 0 8px}
 .gate-cur p{font-size:14px;color:rgba(255,255,255,.7);margin:0}
+.blackout{position:absolute;inset:0;z-index:38;background:#03070F;opacity:0;pointer-events:none;transition:opacity .4s}
+.blackout.on{opacity:1}
 .whiteout{position:absolute;inset:0;background:#FFF6E4;z-index:40;opacity:0;pointer-events:none;transition:opacity .8s}
 .whiteout.on{opacity:1}
 
@@ -727,6 +729,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="dlg" id="dlg"><div class="pf" id="dlgPf"></div><div style="flex:1;min-width:0"><div class="who" id="dlgWho"></div><div class="tx" id="dlgTx"></div><div class="ch" id="dlgCh"></div></div><span class="nx">Chạm để tiếp ▸</span></div>
   <div class="scanok" id="scanok"><svg class="ic"><use href="#i-check"/></svg>Đã quét vé</div>
   <div class="gate-cur" id="gateCur"><div class="gc"><div class="gc-route"><svg class="ic"><use href="#i-plane"/></svg></div><small>CỬA 26 · THANH XUÂN 2026</small><h2>Mời lên máy bay</h2><p id="gcSub"></p></div></div>
+  <div class="blackout" id="blackout"></div>
   <div class="whiteout" id="whiteout"></div>
   <div class="confetti" id="confetti"></div>
   <div class="toast" id="toast"></div>
@@ -748,6 +751,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261201j"></script>
+<script type="module" src="js/app.js?v=20261202a"></script>
 </body>
 </html>

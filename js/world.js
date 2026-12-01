@@ -34,6 +34,7 @@ function loop(t) {
 }
 export async function show(name, opts = {}) {
   if (!glOK) return null;
+  try { await Promise.race([document.fonts.load(`800 58px ${FONT}`, 'THANH XUÂN 2026'), new Promise(r => setTimeout(r, 1500))]); } catch {}
   let next;
   try { next = await BUILD[name](opts); }
   catch (e) { console.error('scene', name, e); window.__errs && window.__errs.push('scene ' + name + ': ' + e); return null; }
@@ -358,10 +359,14 @@ function liveryTex() {
     g.fillStyle = '#C9A35B'; g.fillRect(w * .17, 0, w * .025, h); g.fillRect(w * .805, 0, w * .025, h);
     g.fillStyle = '#1B2A44';
     for (let y = h * .2; y < h * .82; y += 20) [w * .31, w * .69].forEach(x => { g.beginPath(); g.ellipse(x, y, 7, 5, 0, 0, Math.PI * 2); g.fill(); });
-    g.save(); g.font = `800 58px ${FONT}`; g.fillStyle = '#0B1F4D'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.translate(w * .4, h * .5); g.rotate(Math.PI / 2); g.fillText('THANH XUÂN 2026', 0, 0); g.restore();
-    g.save(); g.font = `800 58px ${FONT}`; g.fillStyle = '#0B1F4D'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.translate(w * .6, h * .5); g.rotate(-Math.PI / 2); g.fillText('THANH XUÂN 2026', 0, 0); g.restore();
+    // chữ nằm trọn phần thân thẳng (v ≈ .2 – .68), cỡ chữ tự co cho vừa, các chữ cách đều nhau
+    const txt = 'THANH XUÂN 2026', cy = h * .56, maxLen = h * .44;
+    let fs = 60; g.font = `800 ${fs}px ${FONT}`; g.letterSpacing = '6px';
+    while (g.measureText(txt).width > maxLen && fs > 30) { fs -= 2; g.font = `800 ${fs}px ${FONT}`; }
+    [[w * .4, Math.PI / 2], [w * .6, -Math.PI / 2]].forEach(([x, rot]) => {
+      g.save(); g.fillStyle = '#0B1F4D'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.translate(x, cy); g.rotate(rot); g.fillText(txt, 0, 0); g.restore();
+    });
   });
 }
 function makeJetHD(scale = 1, env = null) {
@@ -373,7 +378,12 @@ function makeJetHD(scale = 1, env = null) {
   const metal = new THREE.MeshStandardMaterial({ color: '#9AA3AF', metalness: .9, roughness: .3, envMap: env });
   // thân: tiện từ biên dạng (mũi tròn → thân → đuôi vuốt)
   const prof = [[0, -2.6], [.16, -2.55], [.3, -2.4], [.4, -2.15], [.45, -1.8], [.46, 1.2], [.42, 1.8], [.3, 2.35], [.12, 2.7], [0, 2.75]];
-  const fus = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 40), paint);
+  const seg = prof.slice(1).map((p, i) => Math.hypot(p[0] - prof[i][0], p[1] - prof[i][1])), tot = seg.reduce((a, b) => a + b, 0), pts = [];
+  for (let k = 0, i = 0, acc = 0; k <= 60; k++) {
+    const d = tot * k / 60; while (i < seg.length - 1 && acc + seg[i] < d) acc += seg[i++];
+    const t = Math.min(1, (d - acc) / seg[i]); pts.push(new THREE.Vector2(prof[i][0] + (prof[i + 1][0] - prof[i][0]) * t, prof[i][1] + (prof[i + 1][1] - prof[i][1]) * t));
+  }
+  const fus = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), paint);
   fus.rotation.x = Math.PI / 2; g.add(fus);
   const glass = new THREE.Mesh(new THREE.SphereGeometry(.28, 20, 10, 0, Math.PI * 2, 0, Math.PI / 3), new THREE.MeshPhysicalMaterial({ color: '#0E1A30', metalness: .6, roughness: .05, clearcoat: 1, envMap: env }));
   glass.position.set(0, .22, -2.12); glass.rotation.x = -1.05; g.add(glass);
