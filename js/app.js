@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261202e'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261202e';
+import * as W from './world.js?v=20261202f'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202f';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -35,7 +35,7 @@ const CFG = {
   // icon: ảnh vật phẩm bay tới (PNG nền trong), chưa có file thì dùng emoji
   // slideTime (tuỳ chọn): số giây mỗi khung ảnh riêng cho vật phẩm đó, mặc định dùng slideTime chung
   items: [
-    { emoji: '⭐', icon: 'img/items/doan.png', name: 'Logo Đoàn', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đại gia đình Đoàn khoa Ngoại Ngữ', text: 'Bước vào Đoàn khoa Ngoại Ngữ, nơi Cường tìm thấy một đại gia đình thứ hai – cùng chạy chương trình, cùng trưởng thành và lưu giữ những năm tháng rực rỡ nhất.', photos: 'doan', slideTime: 1.5 },
+    { emoji: '🏠', name: 'Ngôi nhà', kind: 'GIA ĐÌNH THỨ HAI', title: 'Đại gia đình Đoàn khoa Ngoại Ngữ', text: 'Bước vào Đoàn khoa Ngoại Ngữ, nơi Cường tìm thấy một đại gia đình thứ hai – cùng chạy chương trình, cùng trưởng thành và lưu giữ những năm tháng rực rỡ nhất.', photos: 'doan', slideTime: 1.5 },
     { emoji: '📚', name: 'Cuốn giáo trình', kind: 'ĐỒNG HÀNH', title: 'Những người bạn đầu tiên', text: 'Từ những ngày đầu bỡ ngỡ đến khi trở thành "cạ cứng", luôn kề vai sát cánh, hỗ trợ nhau từ bài vở trên lớp đến từng dự án khó nhằn.', photos: 'ban-dau' },
     { emoji: '🏆', name: 'Chiếc cúp', kind: 'DẤU ẤN ĐẦU TIÊN', title: 'Quả ngọt nỗ lực', text: 'Những thành tích đầu tiên đạt được tại trường – minh chứng cho những đêm thức trắng cố gắng và là động lực để Cường tin vào chính mình hơn.', photos: 'thanh-tich' },
     { emoji: '💼', name: 'Cặp tài liệu', kind: 'ĐAM MÊ', title: 'Công việc yêu thích dưới mái trường', text: 'Được làm công việc mình thực sự yêu thích ngay tại trường – nơi mỗi ngày đi học, đi làm đều tràn đầy năng lượng và niềm vui.', photos: 'cong-viec' },
