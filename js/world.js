@@ -9,7 +9,7 @@ export function initGL(c) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: c, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
   } catch (e) { window.__errs && window.__errs.push('webgl: ' + e); return false; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 1.75));   // điện thoại 1.5 cho đỡ tốn bộ nhớ
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -38,15 +38,30 @@ export async function show(name, opts = {}) {
   let next;
   try { next = await BUILD[name](opts); }
   catch (e) { console.error('scene', name, e); window.__errs && window.__errs.push('scene ' + name + ': ' + e); return null; }
-  if (cur && cur.dispose) cur.dispose();
+  drop(cur);
   cur = next; resize();
   return cur;
 }
+// bỏ cảnh cũ: gỡ sự kiện rồi trả hết bộ nhớ đồ hoạ (hình khối, vật liệu, texture).
+// Không trả thì mỗi chặng dồn thêm một cảnh 3D, điện thoại hết bộ nhớ là tự tải lại trang (văng).
+// Texture dùng chung (mây...) bị trả vẫn an toàn: cảnh sau dùng lại thì three.js tự nạp lên GPU lần nữa.
+function drop(sc) {
+  if (!sc) return;
+  try { sc.dispose && sc.dispose(); } catch {}
+  if (!sc.scene) return;
+  const done = new Set(), free = o => { if (o && !done.has(o) && o.dispose) { done.add(o); if (o.userData && o.userData.rt) o.userData.rt.dispose(); o.dispose(); } };
+  const freeMat = m => { if (!m) return; Object.values(m).forEach(v => { if (v && v.isTexture) free(v); }); if (m.uniforms) Object.values(m.uniforms).forEach(u => u && u.value && u.value.isTexture && free(u.value)); free(m); };
+  sc.scene.traverse(o => { free(o.geometry); (Array.isArray(o.material) ? o.material : [o.material]).forEach(freeMat); });
+  if (sc.scene.environment && sc.scene.environment.isTexture) free(sc.scene.environment);
+  if (sc.scene.background && sc.scene.background.isTexture) free(sc.scene.background);
+  renderer.renderLists.dispose();
+}
 export function current() { return cur; }
+export const memInfo = () => renderer && { ...renderer.info.memory, programs: renderer.info.programs.length };   // để soi bộ nhớ khi thử
 // tạm dừng: vẫn vẽ khung hình hiện tại nhưng không cập nhật cảnh
 export function setPaused(p) { paused = p; }
 // tạm dừng vẽ 3D khi màn hình đang dùng ảnh thật / video (đỡ tốn pin)
-export function clear() { if (cur && cur.dispose) cur.dispose(); cur = null; }
+export function clear() { drop(cur); cur = null; }
 
 /* ---------------- tiện ích ---------------- */
 const FONT = "'Be Vietnam Pro', Arial, sans-serif";
@@ -323,7 +338,7 @@ function makeSkyDome({ top = '#2E6FD8', mid = '#8FC4F5', horizon = '#FFE2BC', bo
 // Bản đồ phản chiếu môi trường từ chính bầu trời (để kim loại / sơn bóng phản chiếu trời)
 function envFromSky(sky) {
   const pm = new THREE.PMREMGenerator(renderer); const sc = new THREE.Scene(); sc.add(sky.clone());
-  const env = pm.fromScene(sc, .02).texture; pm.dispose(); return env;
+  const rt = pm.fromScene(sc, .02); pm.dispose(); rt.texture.userData.rt = rt; return rt.texture;   // giữ rt để drop() trả bộ nhớ
 }
 // Mây mềm: nhiều mảng sương vẽ bằng canvas ghép thành đám
 let _cloudTex = null;

@@ -1,5 +1,5 @@
-import * as W from './world.js?v=20261202g'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
-import PHOTOS from './photos.js?v=20261202g';
+import * as W from './world.js?v=20261202i'; // đổi số v mỗi lần cập nhật để điện thoại không dùng bản cũ
+import PHOTOS from './photos.js?v=20261202i';
 
 /* ================= CẤU HÌNH (sửa nội dung ở đây) ================= */
 const CFG = {
@@ -342,6 +342,7 @@ async function go(id, arg) {
   dlgHide();
   (LEAVE[S.stage] || (() => {}))();
   S.stage = id;
+  try { sessionStorage.setItem('tx26_stage', id); } catch {}
   if (id !== 'board') $('#gateCur').classList.remove('on');
   if (id !== 'takeoff') $('#blackout').classList.remove('on');
   const app = $('#app'); app.classList.remove('paper', 'film', 'blur');
@@ -1044,7 +1045,10 @@ $('#saveClose').onclick = () => $('#saveOv').classList.remove('on');
     try { const r = await Promise.race([apiGet({ a: 'guest', k }), wait(4000)]); if (r && r.ok && !G.name) G.name = r.guest.name; } catch {}
   }
   try { await Promise.race([document.fonts.ready, wait(1500)]); } catch {}
-  try { await Promise.race([go('ticket'), wait(6000)]); } catch (e) { window.__errs.push('ticket: ' + e); }
+  // điện thoại hết bộ nhớ thì tự tải lại trang: mở lại đúng chặng đang chơi (sessionStorage chỉ còn trong cùng tab)
+  let resume = null; try { resume = sessionStorage.getItem('tx26_stage'); } catch {}
+  resume = G.name && { checkin: 'checkin', quiz: 'quiz', board: 'board', takeoff: 'board', video: 'video', fly: 'fly', storm: 'storm', light: 'storm', landing: 'landing', letter: 'letter', review: 'review', end: 'end' }[resume];
+  try { await Promise.race([go(resume || 'ticket'), wait(6000)]); } catch (e) { window.__errs.push('start: ' + e); }
   hide();
   window.__app = { go, S, G, answer, W };
 })();
