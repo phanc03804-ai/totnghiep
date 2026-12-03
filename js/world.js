@@ -1,5 +1,5 @@
 // Các cảnh 3D (Three.js): sân bay (check-in, thủ tục), ống lồng, cất cánh, chặng bay, phim hạ cánh.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from './vendor/three.module.js?v=r160';   // tự chứa three.js r160: không phụ thuộc CDN (có nhà mạng chặn / chậm jsdelivr)
 
 let renderer = null, canvas = null, cur = null, last = 0, paused = false;
 export let glOK = false;
