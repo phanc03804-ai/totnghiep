@@ -679,7 +679,7 @@ function showPoster(k, last) {
   $('#pKind').textContent = it.kind; $('#pTitle').textContent = it.title; $('#pText').textContent = T(it.text);
   const bar = $('#pBar'), ov = $('#poster');
   const dur = slideDur(slides.length, CFG.posterTime, every);
-  bar.style.animationDuration = dur + 's'; $('#pSkip').style.animationDelay = dur / 2 + 's';   // chặng 2: nút bỏ qua hiện sau nửa thời gian
+  bar.style.animationDuration = dur + 's'; $('#pSkip').style.animationDelay = dur / 3 + 's';   // chặng 2: nút bỏ qua hiện sau 1/3 thời gian
   ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
   posterLast = last; musicLevel(.2); engineStart(.12);
 }
