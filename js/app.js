@@ -14,7 +14,7 @@ const CFG = {
   qTime: 10,
   flight: 'Thanh Xuân 2026',
   time: '15:00 – 17:00',
-  phone: '', // số điện thoại in trên thiệp (vd '0938 544 325'), để trống thì ẩn dòng Liên hệ
+  phone: '0938 544 325', // số điện thoại in trên thiệp mời (chỉ máy khách mời), để trống thì ẩn dòng Liên hệ, để trống thì ẩn dòng Liên hệ
   passportPhoto: 'img/passport.jpg?v=2', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
   faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg?v=2', captain: 'img/captain-face.jpg?v=2' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
@@ -71,7 +71,8 @@ const CFG = {
     friend: 'Gửi {ten},\n\nHành trình cao đẳng cuối cùng cũng đã chạm tới trạm dừng chân đẹp nhất.\n\nCảm ơn {khach} vì đã xuất hiện và trở thành một mảnh ghép không thể thiếu trong thanh xuân của {cuong} – từ những buổi tám chuyện, những chuyến đi ngẫu hứng, cho đến những lúc chẳng cần nói gì, chỉ cần ngồi cạnh nhau thôi cũng thấy bình yên.\n\nMọi kỷ niệm dù rực rỡ hay chông chênh, {cuong} đều sẽ gói ghém thật kỹ cho những chặng bay tiếp theo. Hẹn gặp {khach} tại lễ tốt nghiệp để tụi mình chụp chung thật nhiều tấm hình kỷ niệm nhé!',
   },
   venueNote: '',   // ghi chú nhỏ dưới địa điểm trên thiệp, để trống thì ẩn
-  invite: 'Chuyến bay thanh xuân đã khép lại, {cuong} chính thức hạ cánh cùng tấm bằng tốt nghiệp. Cảm ơn {khach} đã cùng bay chuyến này!',
+  invite: 'Chuyến bay ký ức đã khép lại, nhưng buổi lễ mừng hạ cánh thì tuyệt đối không thể thiếu {khach}! Hẹn gặp {khach} tại lễ tốt nghiệp của {cuong} nha.',
+  announce: 'Chuyến bay thanh xuân đã khép lại, {cuong} chính thức hạ cánh cùng tấm bằng tốt nghiệp. Cảm ơn {khach} đã cùng bay chuyến này!',
   map: 'https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+h%C3%A1t+H%C3%B2a+B%C3%ACnh+240+%C4%90%C6%B0%E1%BB%9Dng+3+Th%C3%A1ng+2+TP.HCM',
 };
 // mối quan hệ khách chọn trên vé: xưng hô trong toàn bộ thiệp đổi theo đây.
@@ -102,6 +103,9 @@ const icon = id => `<svg class="ic"><use href="#i-${id}"/></svg>`;
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 // link ?thiep (tuỳ chọn &ten=...): vào thẳng thiệp mời, chưa có tên thì nhập vé xong là tới thiệp luôn
 const QS = new URLSearchParams(location.search); let TO_CARD = QS.has('thiep');
+// máy đã mở thiệp trước bản thông báo (đã có mã khách) hoặc mở bằng link riêng ?k= là khách mời: thấy thiệp mời đầy đủ.
+// máy mới (quét mã từ bài đăng) chỉ thấy thiệp thông tin tốt nghiệp, không có lời mời / giờ / địa điểm.
+const INVITED = QS.has('k') || store.get('invited', store.get('id', null) !== null); store.set('invited', INVITED);
 const G = { code: store.get('id', null) || ('g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: store.get('name', ''), rel: store.get('rel', 'friend'), relText: store.get('relText', '') };
 // tên ghi vào Sheet kèm mối quan hệ, ví dụ "Lan (crush)"
 const guestName = () => G.name + (G.rel === 'friend' || !REL[G.rel] ? '' : ` (${G.rel === 'other' ? (G.relText || 'khác') : REL[G.rel].label.toLowerCase()})`);
@@ -922,7 +926,7 @@ ENTER.end = async () => {
     // gửi một bản lên thư mục Drive của Cường (mỗi tên một lần)
     if (G.name && store.get('cardSent', '') !== G.name) apiPost({ a: 'card', img: url }).then(r => r.ok && store.set('cardSent', G.name)); })();
   $('#ivNote').textContent = T(CFG.venueNote); $('#ivNote').hidden = !CFG.venueNote;
-  $('#ivPhoneRow').style.display = CFG.phone ? '' : 'none';
+  $('#ivPhoneRow').style.display = INVITED && CFG.phone ? '' : 'none'; $('.iv-poster').style.aspectRatio = IV.W + '/' + IV.H;
   $$('.cfg-phone').forEach(a => { a.textContent = CFG.phone; a.href = 'tel:' + CFG.phone.replace(/\s/g, ''); });
   $('#scoreline').innerHTML = `<div>Kỷ niệm<b>${fmt(S.game)}</b></div><div>Hạng vé<b>${S.cls === 'biz' ? '+20K' : '—'}</b></div><div>Tổng<b>${fmt(total)}</b></div>`;
   loadWall();
@@ -954,7 +958,7 @@ function wrapText(g, text, maxW) {
   if (line) out.push(line); return out;
 }
 // thiệp mời dạng poster: nền giấy nhăn như thiệp gốc, ảnh trường xé mép, ảnh Cường viền sticker, băng dính + giấy note ghi thông tin
-const IV = { W: 1080, H: 1960, brown: '#7A4A1E', ink: '#2A2420', tape: 'rgba(214,200,172,.93)', note: '#F4F0E0', red: '#B23A2C' };
+const IV = { W: 1080, H: INVITED ? 2240 : 1960, brown: '#7A4A1E', ink: '#2A2420', tape: 'rgba(214,200,172,.93)', note: '#F4F0E0', red: '#B23A2C' };
 const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // ngẫu nhiên cố định: mép xé giống nhau mỗi lần vẽ
 function tornPath(g, x, y, w, h, amp, rnd) {   // khung chữ nhật mép xé
@@ -1018,25 +1022,38 @@ async function inviteImage() {
   put(star, 66, 1066, 110, -.15); put(arrow, 190, 1080, 200, .05);
   // lời nhắn
   let y = 1236; g.fillStyle = IV.ink; g.font = `italic 500 34px ${serif}`;
-  wrapText(g, T(CFG.invite), W2 - 180).forEach(l => { g.fillText(l, W2 / 2, y); y += 50; });
-  // tờ note tên hành khách
-  const gy = y + 60, gh = 250;
+  wrapText(g, T(INVITED ? CFG.invite : CFG.announce), W2 - 180).forEach(l => { g.fillText(l, W2 / 2, y); y += 50; });
+  let gy = y + 60; const gh = 250;
+  if (INVITED) {   // hai tờ note: thời gian | địa điểm
+    const ny = Math.max(y + 34, 1420), nh = 300;
+    note(g, 60, ny, 400, nh, -.03); note(g, 488, ny + 8, 532, nh, .02);
+    tape(g, 260, ny + 4, 150, 46, -.12, rnd); tape(g, 754, ny + 10, 150, 46, .1, rnd);
+    const label = (t, x, yy) => { g.fillStyle = IV.brown; g.font = `800 30px ${sans}`; g.letterSpacing = '3px'; g.fillText(t, x, yy); g.letterSpacing = '0px'; };
+    g.save(); g.translate(260, ny + nh / 2); g.rotate(-.03);
+    label('THỜI GIAN', 0, -78); g.fillStyle = IV.ink; g.font = `800 46px ${sans}`; g.fillText('THỨ BA', 0, -18);
+    g.font = `500 46px ${sans}`; g.fillText('08.12.2026', 0, 42); g.font = `500 40px ${sans}`; g.fillText(CFG.time.replace(/\s*–\s*/, ' – '), 0, 96); g.restore();
+    g.save(); g.translate(754, ny + 8 + nh / 2); g.rotate(.02);
+    label('ĐỊA ĐIỂM', 0, -78); g.fillStyle = IV.ink; g.font = `800 44px ${sans}`; g.fillText('NHÀ HÁT HÒA BÌNH', 0, -18);
+    g.font = `500 32px ${sans}`; g.fillText('240 Đường 3 Tháng 2,', 0, 38); g.fillText('P. Hòa Hưng, TP. Hồ Chí Minh', 0, 82); g.restore();
+    gy = ny + nh + 60;
+  }
+  // tờ note tên khách
   note(g, 170, gy, 740, gh, -.015); put(star, 128, gy - 42, 104, .2); put(flower, 900, gy + 150, 70, .1); put(rstar, 930, gy + 30, 86, -.1);
   g.save(); g.translate(540, gy + gh / 2); g.rotate(-.015);
-  g.fillStyle = IV.ink; g.font = `800 38px ${sans}`; g.fillText('Hành khách của chuyến bay', 0, -52);
+  g.fillStyle = IV.ink; g.font = `800 38px ${sans}`; g.fillText(INVITED ? 'Thân mời' : 'Hành khách của chuyến bay', 0, -52);
   const guest = G.name || 'Bạn thân mến';
   let fs = 92; do { g.font = `700 ${fs}px ${script}`; fs -= 4; } while (g.measureText(guest).width > 640 && fs > 40);
   g.fillStyle = IV.brown; g.fillText(guest, 0, 58); g.restore();
   // liên hệ + lời kết
   y = gy + gh + 74;
-  if (CFG.phone) {
+  if (INVITED && CFG.phone) {
     g.font = `500 36px ${sans}`; const tw = g.measureText(CFG.phone).width, cx = W2 / 2 - tw / 2 - 10;
     g.fillStyle = IV.brown; g.beginPath(); g.arc(cx - 20, y - 12, 26, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.font = `800 26px ${sans}`; g.fillText('☎', cx - 20, y - 2);
     g.fillStyle = IV.ink; g.font = `500 36px ${sans}`; g.textAlign = 'left'; g.fillText(CFG.phone, cx + 18, y); g.textAlign = 'center';
   }
   y += 70; g.fillStyle = IV.ink; g.font = `700 31px ${sans}`;
-  wrapText(g, T('Cảm ơn {khach} đã đồng hành cùng {cuong} suốt thanh xuân này!'), W2 - 160).forEach(l => { g.fillText(l, W2 / 2, y); y += 44; });
+  wrapText(g, T(INVITED ? 'Sự có mặt của {khach} là niềm vui lớn nhất của {cuong}!' : 'Cảm ơn {khach} đã đồng hành cùng {cuong} suốt thanh xuân này!'), W2 - 160).forEach(l => { g.fillText(l, W2 / 2, y); y += 44; });
   return c.toDataURL('image/jpeg', .9);
 }
 $('#btnSave').onclick = async () => {
