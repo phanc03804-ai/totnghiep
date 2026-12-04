@@ -910,6 +910,7 @@ $('#lnkCal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE
 ENTER.end = async () => {
   musicPlay('bgm', .4); W.clear();
   apiVisit('end');
+  store.set('done', true); $('#wAgain').parentNode.style.display = 'none';   // mỗi máy chỉ chơi một lần: tới thiệp rồi thì không chơi lại
   const total = S.game + (S.cls === 'biz' ? 20000 : 0);
   if (total > 0) {
     if (total > S.best) { S.best = total; store.set('best', total); }
@@ -1072,7 +1073,7 @@ $('#saveClose').onclick = () => $('#saveOv').classList.remove('on');
   try { await Promise.race([document.fonts.ready, wait(1500)]); } catch {}
   // điện thoại hết bộ nhớ thì tự tải lại trang: mở lại đúng chặng đang chơi (sessionStorage chỉ còn trong cùng tab)
   let resume = null; try { resume = sessionStorage.getItem('tx26_stage'); } catch {}
-  if (TO_CARD) resume = 'end';
+  if (TO_CARD || store.get('done', false) || store.get('best', 0) > 0) resume = 'end';   // máy đã chơi xong (kể cả trước bản khoá) thì mở thẳng thiệp
   resume = G.name && { checkin: 'checkin', quiz: 'quiz', board: 'board', takeoff: 'board', video: 'video', fly: 'fly', storm: 'storm', light: 'storm', landing: 'landing', letter: 'letter', review: 'review', end: 'end' }[resume];
   try { await Promise.race([go(resume || 'ticket'), wait(6000)]); } catch (e) { window.__errs.push('start: ' + e); }
   hide();
