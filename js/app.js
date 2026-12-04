@@ -954,7 +954,7 @@ function wrapText(g, text, maxW) {
   if (line) out.push(line); return out;
 }
 // thiệp mời dạng poster: nền giấy nhăn như thiệp gốc, ảnh trường xé mép, ảnh Cường viền sticker, băng dính + giấy note ghi thông tin
-const IV = { W: 1080, H: 2240, brown: '#7A4A1E', ink: '#2A2420', tape: 'rgba(214,200,172,.93)', note: '#F4F0E0', red: '#B23A2C' };
+const IV = { W: 1080, H: 1960, brown: '#7A4A1E', ink: '#2A2420', tape: 'rgba(214,200,172,.93)', note: '#F4F0E0', red: '#B23A2C' };
 const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // ngẫu nhiên cố định: mép xé giống nhau mỗi lần vẽ
 function tornPath(g, x, y, w, h, amp, rnd) {   // khung chữ nhật mép xé
@@ -1019,19 +1019,8 @@ async function inviteImage() {
   // lời nhắn
   let y = 1236; g.fillStyle = IV.ink; g.font = `italic 500 34px ${serif}`;
   wrapText(g, T(CFG.invite), W2 - 180).forEach(l => { g.fillText(l, W2 / 2, y); y += 50; });
-  // hai tờ note: thời gian | địa điểm
-  const ny = Math.max(y + 34, 1420), nh = 300;
-  note(g, 60, ny, 400, nh, -.03); note(g, 488, ny + 8, 532, nh, .02);
-  tape(g, 260, ny + 4, 150, 46, -.12, rnd); tape(g, 754, ny + 10, 150, 46, .1, rnd);
-  const label = (t, x, yy) => { g.fillStyle = IV.brown; g.font = `800 30px ${sans}`; g.letterSpacing = '3px'; g.fillText(t, x, yy); g.letterSpacing = '0px'; };
-  g.save(); g.translate(260, ny + nh / 2); g.rotate(-.03);
-  label('THỜI GIAN', 0, -78); g.fillStyle = IV.ink; g.font = `800 46px ${sans}`; g.fillText('THỨ BA', 0, -18);
-  g.font = `500 46px ${sans}`; g.fillText('08.12.2026', 0, 42); g.font = `500 40px ${sans}`; g.fillText(CFG.time.replace(/\s*–\s*/, ' – '), 0, 96); g.restore();
-  g.save(); g.translate(754, ny + 8 + nh / 2); g.rotate(.02);
-  label('ĐỊA ĐIỂM', 0, -78); g.fillStyle = IV.ink; g.font = `800 44px ${sans}`; g.fillText('NHÀ HÁT HÒA BÌNH', 0, -18);
-  g.font = `500 32px ${sans}`; g.fillText('240 Đường 3 Tháng 2,', 0, 38); g.fillText('P. Hòa Hưng, TP. Hồ Chí Minh', 0, 82); g.restore();
   // tờ note tên hành khách
-  const gy = ny + nh + 60, gh = 250;
+  const gy = y + 60, gh = 250;
   note(g, 170, gy, 740, gh, -.015); put(star, 128, gy - 42, 104, .2); put(flower, 900, gy + 150, 70, .1); put(rstar, 930, gy + 30, 86, -.1);
   g.save(); g.translate(540, gy + gh / 2); g.rotate(-.015);
   g.fillStyle = IV.ink; g.font = `800 38px ${sans}`; g.fillText('Hành khách của chuyến bay', 0, -52);
