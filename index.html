@@ -47,6 +47,7 @@ p{margin:.45em 0;line-height:1.55}
 .brand small{font-size:8.5px;letter-spacing:.28em;color:rgba(255,255,255,.65);font-weight:600}
 .app.paper .brand b{color:var(--gold)}.app.paper .brand small{color:var(--muted)}
 .chips{display:flex;gap:6px}
+.card-link{position:absolute;right:14px;top:calc(100% - 6px);background:rgba(232,192,112,.92)!important;color:#1a1408!important;border-color:transparent!important}   /* lối tắt tới thiệp mời, nằm dưới hàng nút */
 .chip{display:flex;align-items:center;gap:5px;white-space:nowrap;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;color:#fff}
 .chip .ic{width:15px;height:15px}
 .app.paper .chip{background:#fff;color:var(--navy);border-color:var(--line)}
@@ -506,7 +507,7 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
 
   <div class="topbar">
     <div class="brand"><span class="logo"><svg class="ic"><use href="#i-plane"/></svg></span><div><b>THANH XUÂN 2026</b><small>GRADUATION AIRLINES</small></div></div>
-    <div class="chips"><button class="chip" id="btnMute" aria-label="Âm thanh"><svg class="ic"><use href="#i-sound"/></svg></button><button class="chip" id="btnPause" aria-label="Tạm dừng"><svg class="ic"><use href="#i-pause"/></svg>Tạm dừng</button></div>
+    <button class="chip card-link" id="btnCard" style="display:none">Thiệp mời<svg class="ic"><use href="#i-skip"/></svg></button><div class="chips"><button class="chip" id="btnMute" aria-label="Âm thanh"><svg class="ic"><use href="#i-sound"/></svg></button><button class="chip" id="btnPause" aria-label="Tạm dừng"><svg class="ic"><use href="#i-pause"/></svg>Tạm dừng</button></div>
   </div>
 
   <!-- CẢNH 0: cầm điện thoại xem vé -->
@@ -753,6 +754,6 @@ textarea:focus{outline:2px solid var(--gold);border-color:transparent}
     }
   }, 15000);
 </script>
-<script type="module" src="js/app.js?v=20261204c"></script>
+<script type="module" src="js/app.js?v=20261204d"></script>
 </body>
 </html>

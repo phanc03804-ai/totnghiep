@@ -345,6 +345,7 @@ async function go(id, arg) {
   (LEAVE[S.stage] || (() => {}))();
   S.stage = id;
   try { sessionStorage.setItem('tx26_stage', id); } catch {}
+  $('#btnCard').style.display = G.name && !['ticket', 'end', 'review'].includes(id) ? '' : 'none';   // đã có vé thì luôn có lối tắt tới thiệp mời
   if (id !== 'board') $('#gateCur').classList.remove('on');
   if (id !== 'takeoff') $('#blackout').classList.remove('on');
   const app = $('#app'); app.classList.remove('paper', 'film', 'blur');
@@ -381,6 +382,7 @@ $('#btnPause').onclick = () => { SFX.blip(1); pause(true); };
 $('#pResume').onclick = () => pause(false);
 $('#pSkip2').onclick = () => go('storm');
 $('#pSkipEnd').onclick = () => go('end');
+$('#btnCard').onclick = () => { SFX.blip(2); go('end'); };
 
 /* ================= CẢNH 0: VÉ TRÊN ĐIỆN THOẠI ================= */
 ENTER.ticket = async () => {
