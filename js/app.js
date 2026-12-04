@@ -387,6 +387,11 @@ ENTER.ticket = async () => {
   musicPlay('bgm', .45);
   await W.show('airport', { cam: 'wide' });
   $('#hold').classList.remove('down');
+  if (TO_CARD) {   // mở bằng link ?thiep: chỉ cần nhập tên là nhận lại thiệp
+    $('.ticket-intro h1').textContent = 'Nhận lại thiệp mời';
+    $('.ticket-intro p').textContent = 'Điền tên và chọn bạn là gì của Cường, bấm xong là thiệp mời hiện ra để lưu lại ngay nhé!';
+    $('#tkDone').firstChild.textContent = 'Xem thiệp mời ';
+  }
   $('#inName').value = G.name; paintRel(); checkTicket();
   $('#tkName').textContent = G.name || '_ _ _ _ _'; $('#tkSeat').textContent = G.name ? seatOf(G.code) : '—';
 };
