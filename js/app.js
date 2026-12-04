@@ -14,7 +14,7 @@ const CFG = {
   qTime: 10,
   flight: 'Thanh Xuân 2026',
   time: '15:00 – 17:00',
-  phone: '0938 544 325', // số điện thoại in trên thiệp mời, để trống thì ẩn dòng Liên hệ
+  phone: '', // số điện thoại in trên thiệp (vd '0938 544 325'), để trống thì ẩn dòng Liên hệ
   passportPhoto: 'img/passport.jpg?v=2', // ảnh trong con dấu hộ chiếu (ảnh cầm cây chày) – chưa có thì dùng face.jpg
   faces: { checkin: 'img/cuong-face.jpg', gate: 'img/gate-face.jpg?v=2', captain: 'img/captain-face.jpg?v=2' }, // ảnh đại diện mỗi nhân vật trong khung thoại
   // biệt danh của Cường ở từng vai trong hội thoại
@@ -71,7 +71,7 @@ const CFG = {
     friend: 'Gửi {ten},\n\nHành trình cao đẳng cuối cùng cũng đã chạm tới trạm dừng chân đẹp nhất.\n\nCảm ơn {khach} vì đã xuất hiện và trở thành một mảnh ghép không thể thiếu trong thanh xuân của {cuong} – từ những buổi tám chuyện, những chuyến đi ngẫu hứng, cho đến những lúc chẳng cần nói gì, chỉ cần ngồi cạnh nhau thôi cũng thấy bình yên.\n\nMọi kỷ niệm dù rực rỡ hay chông chênh, {cuong} đều sẽ gói ghém thật kỹ cho những chặng bay tiếp theo. Hẹn gặp {khach} tại lễ tốt nghiệp để tụi mình chụp chung thật nhiều tấm hình kỷ niệm nhé!',
   },
   venueNote: '',   // ghi chú nhỏ dưới địa điểm trên thiệp, để trống thì ẩn
-  invite: 'Chuyến bay ký ức đã khép lại, nhưng buổi lễ mừng hạ cánh thì tuyệt đối không thể thiếu {khach}! Hẹn gặp {khach} tại lễ tốt nghiệp của {cuong} nha.',
+  invite: 'Chuyến bay thanh xuân đã khép lại, {cuong} chính thức hạ cánh cùng tấm bằng tốt nghiệp. Cảm ơn {khach} đã cùng bay chuyến này!',
   map: 'https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+h%C3%A1t+H%C3%B2a+B%C3%ACnh+240+%C4%90%C6%B0%E1%BB%9Dng+3+Th%C3%A1ng+2+TP.HCM',
 };
 // mối quan hệ khách chọn trên vé: xưng hô trong toàn bộ thiệp đổi theo đây.
@@ -125,7 +125,7 @@ function apiPost(data) {
   return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ ...data, k: G.code, name: data.name ?? guestName() }) }).then(r => r.json()).catch(() => ({ ok: false }));
 }
 // ghi / cập nhật khách vào tab "Khách mời" (kể cả người bỏ qua thẳng tới thiệp)
-const STAGE_VI = { ticket: 'Nhập vé', end: 'Tới thiệp mời' };
+const STAGE_VI = { ticket: 'Nhập vé', end: 'Tới thiệp' };
 function apiVisit(stage) {
   const rel = G.rel === 'other' ? (G.relText || 'Khác') : (REL[G.rel] || REL.friend).label;
   return apiPost({ a: 'visit', name: G.name || '(chưa nhập tên)', rel, stage: STAGE_VI[stage] || stage, rsvp: S.rsvp ? (S.rsvp.go ? 'Đi' : 'Không đi') : 'Chưa trả lời' });
@@ -391,7 +391,7 @@ $('#btnCard').onclick = () => {
 $('#linkCopy').onclick = async () => {
   const v = $('#linkTx').value;
   try { await navigator.clipboard.writeText(v); } catch { $('#linkTx').select(); try { document.execCommand('copy'); } catch {} }
-  toast('Đã sao chép link thiệp mời');
+  toast('Đã sao chép link thiệp');
 };
 $('#linkOpen').onclick = () => { $('#linkOv').classList.remove('on'); go('end'); };
 $('#linkClose').onclick = () => $('#linkOv').classList.remove('on');
@@ -402,9 +402,9 @@ ENTER.ticket = async () => {
   await W.show('airport', { cam: 'wide' });
   $('#hold').classList.remove('down');
   if (TO_CARD) {   // mở bằng link ?thiep: chỉ cần nhập tên là nhận lại thiệp
-    $('.ticket-intro h1').textContent = 'Nhận lại thiệp mời';
-    $('.ticket-intro p').textContent = 'Điền tên và chọn bạn là gì của Cường, bấm xong là thiệp mời hiện ra để lưu lại ngay nhé!';
-    $('#tkDone').firstChild.textContent = 'Xem thiệp mời ';
+    $('.ticket-intro h1').textContent = 'Nhận lại thiệp tốt nghiệp';
+    $('.ticket-intro p').textContent = 'Điền tên và chọn bạn là gì của Cường, bấm xong là thiệp tốt nghiệp hiện ra để lưu lại ngay nhé!';
+    $('#tkDone').firstChild.textContent = 'Xem thiệp ';
   }
   $('#inName').value = G.name; paintRel(); checkTicket();
   $('#tkName').textContent = G.name || '_ _ _ _ _'; $('#tkSeat').textContent = G.name ? seatOf(G.code) : '—';
@@ -983,7 +983,7 @@ function note(g, x, y, w, h, rot) {   // giấy note gập góc
 async function inviteImage() {
   const { W: W2, H: H2 } = IV, c = document.createElement('canvas'); c.width = W2; c.height = H2;
   const g = c.getContext('2d'), serif = "'Playfair Display', Georgia, serif", sans = "'Be Vietnam Pro', Arial, sans-serif", script = "'Dancing Script', cursive";
-  try { await Promise.all(['700 80px "Dancing Script"', '700 80px "Playfair Display"', 'italic 500 40px "Playfair Display"', '800 30px "Be Vietnam Pro"', '500 30px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Aă Thiệp mời Cường ữ ế'))); } catch {}
+  try { await Promise.all(['700 80px "Dancing Script"', '700 80px "Playfair Display"', 'italic 500 40px "Playfair Display"', '800 30px "Be Vietnam Pro"', '500 30px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Aă Thiệp Cường ữ ế'))); } catch {}
   const P = CFG.invitePhotos, rnd = rand(20261208);
   const [paper, school, me, star, arrow, flower, rstar] = await Promise.all([P.paper, P.school, P.cuong, P.star, P.arrow, P.flower, P.rstar].map(loadImg));
   const put = (im, x, y, w, rot = 0) => { if (!im) return; const h = w * im.height / im.width; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); };
@@ -1016,7 +1016,7 @@ async function inviteImage() {
   g.fillStyle = IV.ink; g.globalAlpha = .75; g.font = `500 23px ${sans}`;
   g.fillText('Tiếng Anh Thương Mại', 270, 1008); g.fillText('CĐ Kinh tế Đối ngoại', 270, 1040); g.globalAlpha = 1;
   put(star, 66, 1066, 110, -.15); put(arrow, 190, 1080, 200, .05);
-  // lời mời
+  // lời nhắn
   let y = 1236; g.fillStyle = IV.ink; g.font = `italic 500 34px ${serif}`;
   wrapText(g, T(CFG.invite), W2 - 180).forEach(l => { g.fillText(l, W2 / 2, y); y += 50; });
   // hai tờ note: thời gian | địa điểm
@@ -1030,11 +1030,11 @@ async function inviteImage() {
   g.save(); g.translate(754, ny + 8 + nh / 2); g.rotate(.02);
   label('ĐỊA ĐIỂM', 0, -78); g.fillStyle = IV.ink; g.font = `800 44px ${sans}`; g.fillText('NHÀ HÁT HÒA BÌNH', 0, -18);
   g.font = `500 32px ${sans}`; g.fillText('240 Đường 3 Tháng 2,', 0, 38); g.fillText('P. Hòa Hưng, TP. Hồ Chí Minh', 0, 82); g.restore();
-  // tờ note thân mời khách
+  // tờ note tên hành khách
   const gy = ny + nh + 60, gh = 250;
   note(g, 170, gy, 740, gh, -.015); put(star, 128, gy - 42, 104, .2); put(flower, 900, gy + 150, 70, .1); put(rstar, 930, gy + 30, 86, -.1);
   g.save(); g.translate(540, gy + gh / 2); g.rotate(-.015);
-  g.fillStyle = IV.ink; g.font = `800 38px ${sans}`; g.fillText('Thân mời', 0, -52);
+  g.fillStyle = IV.ink; g.font = `800 38px ${sans}`; g.fillText('Hành khách của chuyến bay', 0, -52);
   const guest = G.name || 'Bạn thân mến';
   let fs = 92; do { g.font = `700 ${fs}px ${script}`; fs -= 4; } while (g.measureText(guest).width > 640 && fs > 40);
   g.fillStyle = IV.brown; g.fillText(guest, 0, 58); g.restore();
@@ -1047,7 +1047,7 @@ async function inviteImage() {
     g.fillStyle = IV.ink; g.font = `500 36px ${sans}`; g.textAlign = 'left'; g.fillText(CFG.phone, cx + 18, y); g.textAlign = 'center';
   }
   y += 70; g.fillStyle = IV.ink; g.font = `700 31px ${sans}`;
-  wrapText(g, T('Sự có mặt của {khach} là niềm vui lớn nhất của {cuong}!'), W2 - 160).forEach(l => { g.fillText(l, W2 / 2, y); y += 44; });
+  wrapText(g, T('Cảm ơn {khach} đã đồng hành cùng {cuong} suốt thanh xuân này!'), W2 - 160).forEach(l => { g.fillText(l, W2 / 2, y); y += 44; });
   return c.toDataURL('image/jpeg', .9);
 }
 $('#btnSave').onclick = async () => {
