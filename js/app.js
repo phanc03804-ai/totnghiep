@@ -898,7 +898,9 @@ ENTER.end = async () => {
   }
   $('#btnWish').style.display = store.get('reviewed', false) ? 'none' : '';
   $('#ivPoster').removeAttribute('src');
-  (async () => { try { await document.fonts.ready; } catch {} const url = await inviteImage(); $('#ivPoster').src = url; $('#saveImg').src = url; $('#saveDl').href = url; })();
+  (async () => { try { await document.fonts.ready; } catch {} const url = await inviteImage(); $('#ivPoster').src = url; $('#saveImg').src = url; $('#saveDl').href = url;
+    // gửi một bản lên thư mục Drive của Cường (mỗi tên một lần)
+    if (G.name && store.get('cardSent', '') !== G.name) apiPost({ a: 'card', img: url }).then(r => r.ok && store.set('cardSent', G.name)); })();
   $('#ivNote').textContent = T(CFG.venueNote); $('#ivNote').hidden = !CFG.venueNote;
   $('#ivPhoneRow').style.display = CFG.phone ? '' : 'none';
   $$('.cfg-phone').forEach(a => { a.textContent = CFG.phone; a.href = 'tel:' + CFG.phone.replace(/\s/g, ''); });
