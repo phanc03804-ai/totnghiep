@@ -349,7 +349,7 @@ async function go(id, arg) {
   (LEAVE[S.stage] || (() => {}))();
   S.stage = id;
   try { sessionStorage.setItem('tx26_stage', id); } catch {}
-  $('#btnCard').style.display = G.name && !['ticket', 'end', 'review'].includes(id) ? '' : 'none';   // đã có vé thì luôn có lối tắt tới thiệp mời
+  $('#btnCard').style.display = G.name && !['ticket', 'end', 'review'].includes(id) ? '' : 'none';   // đã có vé thì luôn có nút Gửi lời chúc
   if (id !== 'board') $('#gateCur').classList.remove('on');
   if (id !== 'takeoff') $('#blackout').classList.remove('on');
   const app = $('#app'); app.classList.remove('paper', 'film', 'blur');
@@ -386,19 +386,8 @@ $('#btnPause').onclick = () => { SFX.blip(1); pause(true); };
 $('#pResume').onclick = () => pause(false);
 $('#pSkip2').onclick = () => go('storm');
 $('#pSkipEnd').onclick = () => go('end');
-// nút Thiệp mời: hiện link riêng của khách (có sẵn tên) để sao chép / mở lại sau
-$('#btnCard').onclick = () => {
-  SFX.blip(2); if (['fly', 'storm'].includes(S.stage) && !PAUSE.on) pause(true);
-  $('#linkTx').value = location.origin + location.pathname + '?thiep&ten=' + encodeURIComponent(G.name);
-  $('#linkOv').classList.add('on');
-};
-$('#linkCopy').onclick = async () => {
-  const v = $('#linkTx').value;
-  try { await navigator.clipboard.writeText(v); } catch { $('#linkTx').select(); try { document.execCommand('copy'); } catch {} }
-  toast('Đã sao chép link thiệp');
-};
-$('#linkOpen').onclick = () => { $('#linkOv').classList.remove('on'); go('end'); };
-$('#linkClose').onclick = () => $('#linkOv').classList.remove('on');
+// nút Gửi lời chúc: chưa chơi xong thì tới ô chấm sao gửi lời chúc, máy đã chơi xong thì tới thẳng thiệp tốt nghiệp
+$('#btnCard').onclick = () => { SFX.blip(2); go(store.get('done', false) || store.get('reviewed', false) ? 'end' : 'review'); };
 
 /* ================= CẢNH 0: VÉ TRÊN ĐIỆN THOẠI ================= */
 ENTER.ticket = async () => {
