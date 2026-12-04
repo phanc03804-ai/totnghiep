@@ -382,7 +382,19 @@ $('#btnPause').onclick = () => { SFX.blip(1); pause(true); };
 $('#pResume').onclick = () => pause(false);
 $('#pSkip2').onclick = () => go('storm');
 $('#pSkipEnd').onclick = () => go('end');
-$('#btnCard').onclick = () => { SFX.blip(2); go('end'); };
+// nút Thiệp mời: hiện link riêng của khách (có sẵn tên) để sao chép / mở lại sau
+$('#btnCard').onclick = () => {
+  SFX.blip(2); if (['fly', 'storm'].includes(S.stage) && !PAUSE.on) pause(true);
+  $('#linkTx').value = location.origin + location.pathname + '?thiep&ten=' + encodeURIComponent(G.name);
+  $('#linkOv').classList.add('on');
+};
+$('#linkCopy').onclick = async () => {
+  const v = $('#linkTx').value;
+  try { await navigator.clipboard.writeText(v); } catch { $('#linkTx').select(); try { document.execCommand('copy'); } catch {} }
+  toast('Đã sao chép link thiệp mời');
+};
+$('#linkOpen').onclick = () => { $('#linkOv').classList.remove('on'); go('end'); };
+$('#linkClose').onclick = () => $('#linkOv').classList.remove('on');
 
 /* ================= CẢNH 0: VÉ TRÊN ĐIỆN THOẠI ================= */
 ENTER.ticket = async () => {
