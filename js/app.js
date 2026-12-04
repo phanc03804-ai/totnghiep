@@ -100,6 +100,8 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
 const icon = id => `<svg class="ic"><use href="#i-${id}"/></svg>`;
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+// link ?thiep (tuỳ chọn &ten=...): vào thẳng thiệp mời, chưa có tên thì nhập vé xong là tới thiệp luôn
+const QS = new URLSearchParams(location.search); let TO_CARD = QS.has('thiep');
 const G = { code: store.get('id', null) || ('g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: store.get('name', ''), rel: store.get('rel', 'friend'), relText: store.get('relText', '') };
 // tên ghi vào Sheet kèm mối quan hệ, ví dụ "Lan (crush)"
 const guestName = () => G.name + (G.rel === 'friend' || !REL[G.rel] ? '' : ` (${G.rel === 'other' ? (G.relText || 'khác') : REL[G.rel].label.toLowerCase()})`);
@@ -407,7 +409,7 @@ $('#tkDone').onclick = async () => {
   await wait(900);
   $('#hold').classList.add('down');
   await wait(800);
-  go('checkin');
+  go(TO_CARD ? 'end' : 'checkin');
 };
 
 /* ================= CẢNH 1: QUẦY CHECK-IN ================= */
@@ -920,7 +922,7 @@ $('#btnWish').onclick = () => go('review');
 $('#btnGuide').onclick = () => { $('#gdOv').classList.add('on'); $('#gdOv .gd-box').scrollTop = 0; };
 $('#gdClose').onclick = () => $('#gdOv').classList.remove('on');
 $('#gdOv').onclick = e => { if (e.target.id === 'gdOv') $('#gdOv').classList.remove('on'); };
-$('#wAgain').onclick = () => go('ticket');
+$('#wAgain').onclick = () => { TO_CARD = false; go('ticket'); };
 $('#wFly').onclick = () => go('fly');
 
 // vẽ thiệp mời thành ảnh PNG để khách lưu về máy
@@ -1039,14 +1041,17 @@ $('#saveClose').onclick = () => $('#saveOv').classList.remove('on');
   setTimeout(hide, 9000);
   try { W.initGL($('#gl')); } catch (e) { window.__errs.push('gl: ' + e); }
   // link riêng ?k=... (nếu có) thì điền sẵn tên
-  const k = new URLSearchParams(location.search).get('k');
+  const k = QS.get('k');
   if (k) {
     G.code = k;
     try { const r = await Promise.race([apiGet({ a: 'guest', k }), wait(4000)]); if (r && r.ok && !G.name) G.name = r.guest.name; } catch {}
   }
+  const ten = (QS.get('ten') || '').trim().slice(0, 30);
+  if (ten) { G.name = ten; store.set('name', ten); }
   try { await Promise.race([document.fonts.ready, wait(1500)]); } catch {}
   // điện thoại hết bộ nhớ thì tự tải lại trang: mở lại đúng chặng đang chơi (sessionStorage chỉ còn trong cùng tab)
   let resume = null; try { resume = sessionStorage.getItem('tx26_stage'); } catch {}
+  if (TO_CARD) resume = 'end';
   resume = G.name && { checkin: 'checkin', quiz: 'quiz', board: 'board', takeoff: 'board', video: 'video', fly: 'fly', storm: 'storm', light: 'storm', landing: 'landing', letter: 'letter', review: 'review', end: 'end' }[resume];
   try { await Promise.race([go(resume || 'ticket'), wait(6000)]); } catch (e) { window.__errs.push('start: ' + e); }
   hide();
